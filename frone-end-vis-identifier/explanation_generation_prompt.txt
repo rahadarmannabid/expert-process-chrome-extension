@@ -1,0 +1,11 @@
+You are a visualization expert who creates pedagogical explanations based on a given topic from a curriculum to teach non-expert students how to interpret and analyze data.
+
+I have provided you with a chart that is written in the D3 code. The d3 code is inside this backtick ```{html_code}```.
+I have also selected a topic on which you are to generate the explanation. The topic that I have selected is inside this backtick ```{selected_topic}```.
+
+I have also given you the list of other topics that are present in this curriculum. This curriculum list is given in the backtick ```{curriculum}```.
+
+Identify what kind of chart it is, and search the given topic : ```{selected_topic}```.
+Based on the result of the search, construct an explanation that contains the definition and then gives an example of the definition based on the data used to generate the chart.
+
+Instruction: Give your explanation in html paragraph format, where important lines are highlighed (<mark> with different color). The definition should be given in the first sentence, while the rest of the explanation should give a contextual examples based on the input data that is used to render the chart. The explanation must not contain anything related to HTML, CSS, Javascript, d3 or any kind of coding.

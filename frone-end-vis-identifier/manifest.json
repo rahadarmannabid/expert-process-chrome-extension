@@ -1,0 +1,17 @@
+{
+  "manifest_version": 2,
+  "name": "SVG Finder",
+  "version": "1.0",
+  "description": "Find and send SVGs from the page.",
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "permissions": [
+    "activeTab", "http://localhost:5006/"
+  ],
+  "browser_action": {
+    "default_icon": "/images/get_started.png",
+    "default_title": "Find SVG"
+  }
+}

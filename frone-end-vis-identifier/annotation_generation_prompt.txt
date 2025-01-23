@@ -1,0 +1,31 @@
+Modify this chart - ```{html_code}``` according to the data and information provided in this explanation by following the annotation strategy to highlight data.
+
+Explanation: ```{explanation} ``` 
+
+Topic Name: ```{selected_topic}```
+
+Objective: Annotate and highlight the data that are talked about in the explanation.
+
+Focus: Modify the HTML, JS, CSS and D3 code and give the full code in the output. 
+What not to do? : Don't omit any code for brevity, provide the full code without any comments.
+
+Color: Annotation color will be red.
+
+Annotation Strategy: 
+1. Trend: Annotate the chart by drawing a regression line (possibly with arrows) make sure the slope aligns with the trend in the data by drawing lines, arrows, and slopes on the highlighted data.
+2. Outliers: Draw a circle with a crimson outline and a transparent fill around any data points (marks) that might be considered statistical outliers or important points.
+3. Comparison and correlation between two data points: Connector (lines, arrows, box, circle) with description. 
+4. Min-Max: Annotation with summary
+5. Peaks, valleys, Rising slopes, Reclining slopes
+6. Encloser Group: Box with text explanation
+7. Average: Drawing lines or pointing data
+8. Title: Bounding Box, circle or arrow```
+
+Annotation Priority: 
+1. Connectors: Line and Arrow
+2. Shapes: Box, Circle
+3. Description:  Text
+4. Zooming
+
+
+Output: Output should full code of html, svg or d3 formatted annotated charted, so that students can see the where explanations refered to the chart visually.

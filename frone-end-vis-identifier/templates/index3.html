@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Meta Tags and Title -->
+    <meta charset="UTF-8">
+    <title>Layout Based on Image</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- jQuery -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+          crossorigin="anonymous"/>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet"/>
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+
+    <!-- Custom Styles -->
+    <style>
+        /* Container for Organize Buttons and Difficulty Selector */
+        .organize-container {
+            margin: 5% 1% 0.1% 1%;
+            padding: 5%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            transform: scale(0.9);
+        }
+
+        /* Organize Buttons */
+        .organize-button {
+            font-weight: bold;
+            font-size: 16px;
+            width: 100%;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .organize-button i {
+            margin-left: 10px;
+            font-size: 18px;
+        }
+
+        /* Difficulty Selector */
+        .difficulty-selector {
+            display: flex;
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: none;
+        }
+
+        .hidden-item { display: none; }
+
+        .difficulty-button {
+            flex: 1;
+            padding: 12px 0;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .difficulty-button[data-difficulty="hard"] {
+            background-color: #4CAF50;
+        }
+
+        .difficulty-button[data-difficulty="medium"] {
+            background-color: #FFEB3B;
+            color: black;
+        }
+
+        .difficulty-button[data-difficulty="difficult"] {
+            background-color: #F44336;
+        }
+
+        .difficulty-button.selected {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .difficulty-button:not(.selected) {
+            opacity: 0.85;
+        }
+
+        /* Search Bar Styles */
+        .search-bar {
+            border-radius: 20px;
+            height: 35px;
+            font-size: 12px;
+        }
+
+        .search-bar::placeholder {
+            font-size: 15px;
+            color: #999;
+        }
+
+        /* Curriculum List Styles */
+        .curriculum-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            position: relative;
+        }
+
+        /* Curriculum Item */
+        .curriculum-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            position: relative;
+            padding-bottom: 10px;
+            border-bottom: 1px solid lightgray;
+        }
+
+        /* Curriculum Bullet */
+        .curriculum-bullet {
+            position: relative;
+            margin-right: 10px;
+            margin-top: 6px;
+        }
+
+        /* Vertical line that connects the dots */
+        .curriculum-bullet::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background-color: lightgray;
+            z-index: 1;
+        }
+
+        /* Hide the line on the last curriculum item */
+        .curriculum-item:last-child .curriculum-bullet::after {
+            display: none;
+        }
+
+        .curriculum-bullet::before {
+            content: '';
+            display: block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: gray;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Active state for the blue dot with water droplet effect */
+        .curriculum-item.active .curriculum-bullet::before {
+            background-color: #015490;
+            box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Curriculum Content */
+        .curriculum-content {
+            flex-grow: 1;
+        }
+
+        .topic-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .topic-subtitle {
+            font-size: 12px;
+            color: #666;
+            margin: 0;
+        }
+
+        /* Explanation Button */
+        .explanation-button {
+            margin-left: 5px;
+            align-self: center;
+            border-radius: 5px;
+            background-color:#015490;
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 12px;
+            padding: 5px 10px;
+        }
+
+        /* View More Button */
+        .view-more-button {
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #015490;
+            color: white;
+            border: none;
+            font-size: 14px;
+            padding: 8px 0;
+        }
+
+        .view-more-button i {
+            margin-left: 5px;
+        }
+
+        .curriculum-section {
+            margin: -3% 1% 1% 1%;
+            padding: 1% 3% 1%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            transform: scale(0.9);
+        }
+
+        .curriculum-header {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        /* Search Bar Styles */
+        .search-bar {
+            border-radius: 20px;
+            height: 35px;
+            font-size: 15px;
+        }
+
+        .search-bar::placeholder {
+            font-size: 15px;
+            color: #999;
+        }
+
+        
+
+        /* View More Button */
+        .view-more-button {
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #015490;
+            color: white;
+            border: none;
+            font-size: 14px;
+            padding: 8px 0;
+        }
+
+        .view-more-button i {
+            margin-left: 5px;
+        }
+
+        .curriculum-section {
+            margin: 0.5% 1% 1% 1%;
+            padding: 1% 3% 1%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .curriculum-header {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        /* --- Custom Styles for Explanation Size Slider --- */
+
+        /* Label styling */
+        .slider-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+            font-size: 16px;
+        }
+
+        .slider-label .blue-text {
+            color: #015490;
+        }
+
+        /* Slider container */
+        .slider-container {
+            position: relative;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        /* Slider value display */
+        .slider-value {
+            position: absolute;
+            top: -10px; 
+            left: 50%;
+            transform: translateX(-50%) translateY(-100%);
+            background-color: #015490;
+            color: white;
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+
+        /* Custom range input */
+        input[type="range"].custom-range {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            margin: 15px 0;
+        }
+
+        /* Slider track */
+        input[type="range"].custom-range::-webkit-slider-runnable-track {
+            height: 5px;
+            background: linear-gradient(to right, #015490 0%, #015490 var(--range-percent), lightgray var(--range-percent), lightgray 100%);
+            border-radius: 5px;
+        }
+
+        input[type="range"].custom-range::-moz-range-track {
+            height: 5px;
+            background: lightgray;
+            border-radius: 5px;
+        }
+
+        input[type="range"].custom-range::-ms-track {
+            height: 5px;
+            background: lightgray;
+            border-radius: 5px;
+        }
+
+        /* Slider thumb */
+        input[type="range"].custom-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            width: 16px;
+            height: 16px;
+            background: #015490;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 3;
+        }
+
+        input[type="range"].custom-range::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #015490;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 3;
+        }
+
+        input[type="range"].custom-range::-ms-thumb {
+            width: 16px;
+            height: 16px;
+            background: #015490;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 3;
+        }
+
+        /* For Internet Explorer */
+        input[type="range"].custom-range::-ms-fill-lower {
+            background: #015490;
+            border-radius: 5px;
+        }
+
+        input[type="range"].custom-range::-ms-fill-upper {
+            background: lightgray;
+            border-radius: 5px;
+        }
+
+        /* Hide default tooltip in Edge */
+        input[type="range"].custom-range::-ms-tooltip {
+            display: none;
+        }
+
+        /* Label styling for Annotation */
+        .annotation-label {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .annotation-label .blue-text {
+            color: #015490;
+        }
+
+        /* Annotation Switch Container */
+        .annotation-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        /* Custom Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background-color: #4CAF50;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background-color 0.3s;
+        }
+
+        .toggle-switch::after {
+            content: 'ON';
+            position: absolute;
+            top: 50%;
+            left: 20%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .toggle-thumb {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            transition: right 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* OFF State */
+        .toggle-switch.off {
+            background-color: #ccc;
+        }
+
+        .toggle-switch.off::after {
+            content: 'OFF';
+            left: 80%;
+        }
+
+        .toggle-switch.off .toggle-thumb {
+            right: calc(100% - 27px);
+        }
+
+        /* Style for the Regenerate Explanation Button */
+        #reloadIcon {
+            transition: transform 0.6s ease;
+        }
+
+        .rotate {
+            transform: rotate(360deg);
+        }
+
+
+
+        /* Chatbot CSS */
+        /* Floating button */
+        .chatbot-circle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: #007bff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Chat window */
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 300px;
+            height: 450px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease-in-out;
+            overflow: hidden;
+        }
+
+        /* Chat header */
+        .chat-header {
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* Chat body */
+        .chat-body {
+            padding: 10px;
+            flex-grow: 1;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+
+        /* Chat input section */
+        .chat-input {
+            display: flex;
+            padding: 8px; 
+            border-top: 1px solid #ddd;
+        }
+
+        .chat-input input {
+            flex-grow: 1;
+            border: none;
+            padding: 8px;
+            border-radius: 20px;
+            box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+            outline: none;
+        }
+
+        .chat-input button {
+            border: none;
+            background-color: #007bff;
+            color: white;
+            padding: 6px;
+            border-radius: 40%;
+            margin-left: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Chat message styling */
+        .chat-message {
+            margin-bottom: 10px;
+        }
+
+        .chat-message.user {
+            text-align: right;
+            color: #007bff;
+        }
+
+        .chat-message.bot {
+            text-align: left;
+            color: black;
+        }
+
+        
+
+        
+    </style>
+</head>
+<body>
+
+<div class="container-fluid" style="padding-left:5%">
+    <div class="row">
+        <!-- Left Sidebar -->
+        <div class="col-sm-3 justify-content-center">
+            <!-- Organize Container -->
+            <div class="organize-container d-flex flex-column align-items-center">
+                <!-- "Organize by Subject" Button -->
+                <button type="button" class="btn organize-button" style="background-color:#2D9678; color: white;">
+                    Organize by Subject
+                    <img src="https://i.imgur.com/OCRKJcy.png" alt="Organize by Subject Icon" style="width: 20px; height: 20px; margin-left: 10px;"/>
+                </button>
+
+                <!-- "Organize by Semantic Levels" Button -->
+                <button type="button" class="btn organize-button" style="background-color:#9B58B7; color: white;">
+                    Organize by Semantic Levels
+                    <img src="https://i.imgur.com/OCRKJcy.png" alt="Organize by Semantic Levels Icon" style="width: 20px; height: 20px; margin-left: 10px;"/>
+                </button>
+
+                <!-- Difficulty Selector -->
+                <div class="difficulty-selector">
+                    <button type="button" class="difficulty-button selected" data-difficulty="hard">Hard</button>
+                    <button type="button" class="difficulty-button" data-difficulty="medium">Medium</button>
+                    <button type="button" class="difficulty-button" data-difficulty="difficult">Difficult</button>
+                </div>
+            </div>
+
+            <!-- Curriculum Section -->
+            <div class="curriculum-section">
+                <div class="curriculum-header">Curriculum</div>
+                <div class="form-outline mb-3">
+                    <input type="search" id="form1" class="form-control search-bar" placeholder="search topic" aria-label="Search"/>
+                </div>
+                <ul class="curriculum-list">
+                    {% for title, description in curriculums.items() %}
+                    <li class="curriculum-item active {% if loop.index > 7 %}hidden-item{% endif %}">
+                        <div class="curriculum-bullet"></div>
+                        <div class="curriculum-content">
+                            <div class="topic-subtitle">{{ description }}</div>
+                        </div>
+                        <button type="button" class="btn btn-sm explanation-button">Explanation</button>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <button type="button" class="btn view-more-button" onclick="viewMore()">View More <i class="fa fa-chevron-down"></i></button>
+            </div>
+            
+            
+            
+            
+            
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-sm-6" style="margin: 0% 1% 1% 0%;padding: 2%;">
+
+            <div class="row">
+                <div class="d-flex justify-content-between" style="gap: 10px;">
+                    <!-- Explanation Size Slider -->
+                    <div class="border border-1 border-dark slider-container" style="padding: 1%; font-size: 90%; width: 30%;">
+                        <label for="explanationSize" class="slider-label" style="font-size: 12px;">
+                            Explanation <span class="blue-text">Size</span>
+                        </label>
+                        <input type="range" name="explanationSize" class="form-range custom-range" min="1" max="100" value="10" id="explanationSize" style="height: 10px;">
+                        <div class="slider-value" id="explanationSizeValue" style="font-size: 10px;">10</div>
+                    </div>
+                
+                    <!-- Annotation ON/OFF (Custom Switch) -->
+                    <div class="border border-1 border-dark annotation-container" style="padding: 1%; font-size: 90%; width: 30%;">
+                        <label class="annotation-label" for="annotationSwitch" style="font-size: 12px;">Annotation
+                            <span class="blue-text">ON</span>
+                        </label>
+                        <div class="toggle-switch" id="annotationSwitch" style="width: 40px; height: 20px;">
+                            <div class="toggle-thumb" style="width: 16px; height: 16px;"></div>
+                        </div>
+                    </div>
+                
+                    <!-- Regenerate Explanation Button -->
+                    <div class="border border-1 border-dark d-flex align-items-center justify-content-center" style="padding: 1%; border-radius: 8px; width: 30%;">
+                        <div class="d-flex flex-column align-items-center">
+                            <label for="explanationButton" class="mb-2" style="font-size: 12px;">
+                                <span style="color: black;">Regenerate</span>
+                                <span style="color: #015490; font-size: 120%; font-weight: bold;">Explanation</span>
+                            </label>
+                            <button type="button" class="btn btn-link" id="explanationButton" style="background-color: transparent; border: none;">
+                                <i class="fa fa-refresh" id="reloadIcon" style="font-size: 24px; color: #50A9E1;"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        
+            <!-- chart container -->
+            <div class="col-sm-12 border border-1 border-dark" style="margin-top: 10px; margin-bottom: 10px; overflow-x: auto;">
+                <div class="chart-container p-3" style="position: relative; width: 100%; height: 400px;">
+                    <div id="chart-wrapper" style="transform: scale(0.6); transform-origin: top left;">
+                        {{ chart|safe }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explanation Text Box -->
+            <div class="col-sm-12 border border-1 border-dark" style="margin-top: 10px; padding: 2%; margin-bottom: 10px; overflow-x: auto; width: 100%;">
+                {{ topic_explanation|safe }}
+            </div>
+            
+            
+        </div>
+
+        <!-- Right Sidebar -->
+        <!-- Floating Button -->
+    <div class="chatbot-circle">
+        <i class="fa fa-comment"></i>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chat-window">
+        <div class="chat-header">
+            Chat with AI Agent
+        </div>
+        <div class="chat-body" id="chat-body">
+            <!-- Chat messages appear here -->
+        </div>
+        <div class="chat-input">
+            <input type="text" id="user-input" placeholder="Type a message...">
+            <button id="send-button"><i class="fa fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+
+    </div>
+</div>
+
+<!-- JavaScript -->
+<!-- Bootstrap JS and dependencies -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXlYFfYkQzG3VOs2Vjz0Vudv4X0Vn4kxMnMbVnFVUnXKDuJlOKcc9J0b83Oc"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhG1ZKqGToSPrHUH6P9Om6W1SNXPSaeZ9E+Y4soP8rK/8MZUZ64PsZtOQv4V"
+        crossorigin="anonymous"></script>
+
+<script>
+    // Add click event to the explanation button
+    document.getElementById('explanationButton').addEventListener('click', function() {
+        const icon = document.getElementById('reloadIcon');
+        const description = "Explanation request initiated";  // Example description (you can modify this)
+
+        // Rotate the icon on click
+        icon.classList.add('rotate');
+
+        // Send the explanation to the Flask backend via AJAX
+        $.ajax({
+            url: '/send-description',  // Flask route to handle explanation description
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ "description": description }),
+            success: function(response) {
+                alert(response.message);  // Notify the user about the response
+            },
+            error: function(err) {
+                alert('Error sending description to the server.');
+            }
+        });
+
+        // Stop the icon rotation after 600ms
+        setTimeout(function() {
+            icon.classList.remove('rotate');
+        }, 600);
+    });
+</script>
+
+
+<script>
+    // Toggle chat window
+    $(".chatbot-circle").click(function() {
+        $(".chat-window").toggle();
+    });
+
+    // Send message function
+    function sendMessage() {
+        const userInput = $("#user-input").val();
+        if (userInput.trim() === "") return;
+
+        // Add user message to the chat body
+        $("#chat-body").append(`<div class='chat-message user'>${userInput}</div>`);
+        
+        // Clear input field
+        $("#user-input").val("");
+
+        setTimeout(function() {
+            const botMessage = "This is an AI response.";
+            $("#chat-body").append(`<div class='chat-message bot'>${botMessage}</div>`);
+            // Scroll to the bottom of the chat
+            $("#chat-body").scrollTop($("#chat-body")[0].scrollHeight);
+        }, 1000);
+    }
+
+    
+    $("#send-button").click(sendMessage);
+
+    
+    $("#user-input").keypress(function(e) {
+        if (e.which === 13) {
+            sendMessage();
+        }
+    });
+</script>
+
+<script>
+    function viewMore() {
+        const hiddenItems = document.querySelectorAll('.hidden-item');
+        hiddenItems.forEach(item => {
+            item.classList.remove('hidden-item');
+        });
+        // Optionally hide the 'View More' button after all items are visible
+        if (Array.from(hiddenItems).every(item => !item.classList.contains('hidden-item'))) {
+            document.querySelector('.view-more-button').style.display = 'none';
+        }
+    }
+</script>
+
+
+
+
+
+
+
+<!-- Custom JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const difficultyButtons = document.querySelectorAll('.difficulty-button');
+
+        difficultyButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                
+                difficultyButtons.forEach(btn => btn.classList.remove('selected'));
+
+                this.classList.add('selected');
+
+            });
+        });
+
+        // Code for Explanation Size Slider
+        const explanationSizeSlider = document.getElementById('explanationSize');
+        const explanationSizeOutput = document.getElementById('explanationSizeValue');
+
+        function updateSliderValue() {
+            const value = explanationSizeSlider.value;
+            const min = explanationSizeSlider.min;
+            const max = explanationSizeSlider.max;
+            const percent = ((value - min) / (max - min)) * 100;
+
+            
+            explanationSizeSlider.style.setProperty('--range-percent', percent + '%');
+
+            
+            explanationSizeOutput.textContent = value;
+
+            
+            const thumbWidth = 14;
+            const thumbOffset = (percent / 100) * (explanationSizeSlider.offsetWidth - thumbWidth);
+
+            explanationSizeOutput.style.left = `${thumbOffset + thumbWidth / 2}px`;
+        }
+
+        // Initialize slider
+        updateSliderValue();
+
+        // Update on input
+        explanationSizeSlider.addEventListener('input', function() {
+            updateSliderValue();
+        });
+
+        // Code for Annotation Switch
+        const annotationSwitch = document.getElementById('annotationSwitch');
+
+        annotationSwitch.addEventListener('click', function() {
+            this.classList.toggle('off');
+
+        });
+    });
+</script>
+
+</body>
+</html>
