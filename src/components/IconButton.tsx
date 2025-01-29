@@ -4,21 +4,25 @@ import React from "react";
 interface IconButtonProps {
   key: any;
   onClick: () => void;
+  position: DOMRect;
 }
 
-const IconButton: React.FC<IconButtonProps> = ({ key, onClick }) => {
+const IconButton: React.FC<IconButtonProps> = ({ key, onClick, position }) => {
   return (
-    <button
+    <img
       key={`icon-button-${key}`}
       className={"data-expert-process-button"}
       style={{
-        position: "absolute",
         zIndex: 1000,
+        top: position.top,
+        left: position.left,
+        color: "transparent",
+        width: "50px",
+        cursor: "pointer",
       }}
       onClick={onClick}
-    >
-      <img src={icon} />
-    </button>
+      src={icon}
+    ></img>
   );
 };
 
