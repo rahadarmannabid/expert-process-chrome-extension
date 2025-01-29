@@ -8,18 +8,22 @@ const App = () => {
   const [overlayContent, setOverlayContent] = useState<string | null>(null);
 
   useEffect(() => {
-    const graphs = Array.from(document.getElementsByTagName("svg"));
+    const graphs = document.getElementsByTagName("svg");
 
-    const buttonsToRender = graphs.map((graph, index) => {
-      return ReactDOM.createPortal(
-        <IconButton
-          key={index}
-          onClick={() => {
-            setOverlayContent(`Details for Graph ${graph.id}: \n${graph}`);
-          }}
-        />,
-        graph
-      );
+    const buttonsToRender = Array.from(graphs).map((graph, index) => {
+      const parent = graph.parentElement; // Get the parent element of the SVG
+      if (parent) {
+        return ReactDOM.createPortal(
+          <IconButton
+            key={index}
+            onClick={() => {
+              setOverlayContent(`Details for Graph ${graph.id}: \n${graph}`);
+            }}
+          />,
+          parent
+        );
+      }
+      return <div></div>;
     });
 
     setButtons(buttonsToRender); // Store the buttons to render
