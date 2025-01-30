@@ -1,44 +1,36 @@
 import ReactDOM from "react-dom";
 import { useEffect, useState } from "react";
 import Overlay from "./components/Overlay";
-import icon from "./expert_process_button_icon.png";
+import IconButton from "./components/IconButton";
 
 const App = () => {
   const [buttons, setButtons] = useState<JSX.Element[]>([]);
   const [overlayContent, setOverlayContent] = useState<string | null>(null);
+  const [selectedGraph, setSelectedGraph] = useState<SVGSVGElement>();
 
   useEffect(() => {
     const buttonContainer = document.getElementById("expert-process-root")!;
 
     const graphs = document.getElementsByTagName("svg");
 
+    // Create buttons for each graph and save them
     const buttonsToRender = Array.from(graphs).map((graph, index) => {
       const position = graph.getBoundingClientRect();
 
       return ReactDOM.createPortal(
-        <img
+        <IconButton
           key={`icon-button-${index}`}
-          className={"data-expert-process-button"}
-          style={{
-            position: "absolute",
-            zIndex: 1000,
-            top: `${position.top + window.scrollY}px`,
-            left: `${position.left + window.scrollX}px`,
-            color: "transparent",
-            width: "50px",
-            cursor: "pointer",
-          }}
           onClick={() => {
             setOverlayContent(`Details for Graph ${graph.id}: \n${graph}`);
+            setSelectedGraph(graph);
           }}
-          src={icon}
-        ></img>,
-
+          position={position}
+        />,
         buttonContainer
       );
     });
 
-    setButtons(buttonsToRender); // Store the buttons to render
+    setButtons(buttonsToRender);
   }, []);
 
   return (
@@ -50,8 +42,16 @@ const App = () => {
       {overlayContent && (
         <Overlay>
           <div style={{ fontSize: "20px", marginBottom: "20px" }}>
-            <pre>{overlayContent}</pre>
+            {overlayContent}
           </div>
+          {selectedGraph ? (
+            <div
+              id="graph-container"
+              dangerouslySetInnerHTML={{
+                __html: selectedGraph.outerHTML,
+              }}
+            />
+          ) : null}
           <button
             onClick={() => {
               setOverlayContent(null);

@@ -1,28 +1,28 @@
-import icon from "./expert_process_button_icon.png";
 import React from "react";
+import icon from "../assets/icon-48.png";
 
 interface IconButtonProps {
-  key: any;
   onClick: () => void;
   position: DOMRect;
 }
 
-const IconButton: React.FC<IconButtonProps> = ({ key, onClick, position }) => {
+const IconButton: React.FC<IconButtonProps> = ({  onClick, position }) => {
   return (
     <img
-      key={`icon-button-${key}`}
-      className={"data-expert-process-button"}
+      className="expert-process-icon-button"
+      src={icon}
+      alt="Icon"
       style={{
+        position: "absolute",
         zIndex: 1000,
-        top: position.top,
-        left: position.left,
-        color: "transparent",
-        width: "50px",
+        top: `${position.top+window.scrollY}px`,
+        left: `${position.left+window.scrollX}px`,
+        width: "48px",
+        height: "48px",
         cursor: "pointer",
       }}
       onClick={onClick}
-      src={icon}
-    ></img>
+    />
   );
 };
 
