@@ -4,7 +4,7 @@ chrome.action.onClicked.addListener(async (tab) => {
     // Inject the content script into the current tab
     chrome.scripting.executeScript({
       target: { tabId: currentTab },
-      files: ["content_script.js"],
+      files: ["content.js"],
     });
     chrome.action.disable(currentTab);
   }
