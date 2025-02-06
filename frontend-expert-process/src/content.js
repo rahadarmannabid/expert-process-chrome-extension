@@ -3,10 +3,17 @@ function attachButtonToSVG(svg, isD3Chart) {
   btn.textContent = isD3Chart ? "Send D3 Chart" : "Send SVG";
   btn.style.position = "absolute";
   btn.style.zIndex = "1000";
+  btn.style.backgroundColor = "green";
 
   const rect = svg.getBoundingClientRect();
-  btn.style.left = rect.left + "px";
-  btn.style.top = rect.top + "px";
+
+  if (rect.width === 0 || rect.height === 0) {
+    console.warn("Skipping invisible SVG.");
+    return;
+  }
+
+  btn.style.left = `${window.scrollX + rect.left}px`;
+  btn.style.top = `${window.scrollY + rect.top}px`;
 
   btn.onclick = function () {
     if (isD3Chart) {
@@ -68,61 +75,35 @@ function isD3Chart(svg) {
   return d3Patterns.some((pattern) => svg.querySelector(pattern) !== null);
 }
 
-function isChart(svgElement) {
-  // Check for axes (lines with text labels)
-  const lines = svgElement.querySelectorAll('line, path');
-  const texts = svgElement.querySelectorAll('text');
-  if (lines.length > 1 && texts.length > 1) {
-    return true;
-  }
+function isTargetChart(svg) {
+  const minWidth = 100; // Set a reasonable width threshold for a valid chart
+  const minHeight = 50; // Set a reasonable height threshold for a valid chart
 
-  // Check for repeated shapes (e.g., bars or points)
-  const rects = svgElement.querySelectorAll('rect');
-  const circles = svgElement.querySelectorAll('circle');
-  if (rects.length > 5 || circles.length > 5) {
-    return true;
-  }
+  const width = parseFloat(svg.getAttribute("width")) || svg.getBoundingClientRect().width;
+  const height = parseFloat(svg.getAttribute("height")) || svg.getBoundingClientRect().height;
 
-  // Check for grid lines
-  const gridLines = svgElement.querySelectorAll('line[stroke-dasharray], path[stroke-dasharray]');
-  if (gridLines.length > 1) {
-    return true;
-  }
+  const hasGTag = svg.querySelector("g") !== null; // Ensure it has <g> elements
+  const hasClipPath = svg.querySelector("clipPath") !== null; // Ensure it has <clipPath>
 
-  // Check for chart-specific classes or IDs
-  if (svgElement.querySelector('.bar, .axis, .legend, .chart')) {
-    return true;
-  }
-
-  return false;
+  return width >= minWidth && height >= minHeight && hasGTag && hasClipPath;
 }
 
-// function detectCharts() {
-//   const svgs = Array.from(document.getElementsByTagName('svg'));
-//   console.log(`Detected ${svgs.length} SVGs with chart-like features.`);
-
-//   svgs.forEach((svg) => {
-//     const isD3 = isD3Chart(svg); // Check if it's a D3-generated chart
-//     attachButtonToSVG(svg, isD3);
-//   });
-// }
-
 function detectCharts() {
-  const svgs = Array.from(document.getElementsByTagName('svg'));
+  const svgs = Array.from(document.getElementsByTagName("svg"));
   let chartCount = 0;
 
   svgs.forEach((svg) => {
-    const isChartDetected = isChart(svg); // Check if it's a chart
-    const isD3 = isD3Chart(svg); // Check if it's a D3-generated chart
+    const isChart = isTargetChart(svg); // Detects general SVG charts
+    const isD3 = isD3Chart(svg); // Detects D3.js charts
 
-    if (isChartDetected || isD3) {
+    if (isChart || isD3) { // Attach buttons if either check passes
       chartCount++;
       attachButtonToSVG(svg, isD3);
     }
   });
 
-  console.log(`Detected ${chartCount} SVGs with chart-like features.`);
+  console.log(`Detected ${chartCount} valid SVG/D3 chart elements.`);
 }
 
-// Initialize the detection process
+// Initialize detection
 detectCharts();
