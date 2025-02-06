@@ -21,6 +21,19 @@ const App = () => {
         <IconButton
           key={`icon-button-${index}`}
           onClick={() => {
+            chrome.runtime.sendMessage(
+              {
+                type: "ANALYZE_GRAPH",
+                payload: {
+                  type: "svg",
+                  data: graph.outerHTML,
+                },
+              },
+              (response) => {
+                console.log("Backend Result:", response.data);
+              }
+            );
+
             setOverlayContent(`Details for Graph ${graph.id}: \n${graph}`);
             setSelectedGraph(graph);
           }}
