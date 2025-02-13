@@ -22,5 +22,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "src/content_script.tsx", "vite-env.d.ts"]
+  "include": ["src", "vite-env.d.ts"]
 }

@@ -5,9 +5,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        service_worker: "src/service_worker.ts",
-        content_script: "src/content_script.tsx",
-        content:"src/content.js"
+        inject_react: "src/inject_react.tsx",
       },
       output: {
         entryFileNames: "[name].js", // Ensures files are compiled to JS
