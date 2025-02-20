@@ -14,18 +14,13 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_icon": "icons/icon-48.png"
+    "default_icon": "icons/icon-48.png",
+    "default_title": "Click to process SVGs"
   },
   "web_accessible_resources": [
     {
       "resources": ["icons/*"],
       "matches": ["*://*/*"]
-    }
-  ],
-  "content_scripts": [
-    {
-      "matches": ["*://*/*"],
-      "js": ["inject_icons.js", "inject_react.js"]
     }
   ]
 }
