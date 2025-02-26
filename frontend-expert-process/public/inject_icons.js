@@ -68,7 +68,7 @@ function createAndAttachIconButton(svgElement) {
   });
 
   img.addEventListener("click", () => {
-    img.style.visibility = "hidden"; // Hide icon to avoid interference
+    //img.style.visibility = "hidden"; // Hide icon to avoid interference
     document.documentElement.style.overflow = "hidden";
 
     svgElement.scrollIntoView({

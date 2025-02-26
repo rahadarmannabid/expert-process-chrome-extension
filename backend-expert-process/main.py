@@ -1,7 +1,6 @@
 from typing import Any
 from pydantic import BaseModel
 from fastapi import FastAPI
-from svg import process_svg
 
 app = FastAPI()
 
@@ -30,11 +29,11 @@ def analyze_graph(request: GraphRequest):
     # with open("data.html", "w") as file:
     #     file.write(request.data)
 
-    if request.type == "svg":
-        return process_svg(request.data)
-
     if request.type == "test":
+
+        # Replace request.data with the actual processed svg
         return {
+            "updatedSvg": f"<div><div>this is the updated svg from the backend</div>{request.data}</div>",
             "explanations": explanations,
             "scaffolding": scaffolding,
         }

@@ -35,7 +35,7 @@ chrome.runtime.onMessage.addListener(async (message, sender) => {
 
     chrome.tabs.sendMessage(sender.tab.id, {
       type: "DISPLAY_DATA",
-      payload: { data: responseData, svgHTML: elementHTML },
+      payload: responseData,
     });
   }
 });

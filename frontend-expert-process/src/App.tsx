@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import ReactDOM from "react-dom";
-import Info from "./Info";
 
 interface Message {
   type: string;
@@ -13,6 +12,7 @@ interface ParentElementData {
 }
 
 interface FetchedData {
+  updatedSvg: string;
   explanations: string;
   scaffolding: string;
 }
@@ -58,11 +58,9 @@ const App = () => {
   const [parentData, setParentData] = useState<ParentElementData | null>(null);
   const [showComponents, setShowComponents] = useState<boolean>(true);
   const [fetchedData, setFetchedData] = useState<FetchedData | null>(null);
-  const [svgHTML, setSvgHTML] = useState<HTMLElement>();
 
   useEffect(() => {
     const messageListener = ({ type, payload }: Message) => {
-      setSvgHTML(payload.svgHTML);
       if (type === "PLACE_COMPONENTS") {
         const svgParentElement = document.querySelector(
           `[data-expert-svg-parent-id="${payload.parentElementId}"]`
@@ -75,7 +73,7 @@ const App = () => {
           setShowComponents(true);
         }
       } else if (type === "DISPLAY_DATA") {
-        setFetchedData(payload.data);
+        setFetchedData(payload as FetchedData);
       }
     };
 
@@ -92,26 +90,11 @@ const App = () => {
     if (parentData?.element) {
       (parentData.element as HTMLElement).style.transform = "scale(1)";
     }
+    document.getElementById("expert-process-backend-svg")?.remove();
   };
 
   return (
     <>
-      {parentData &&
-        showComponents &&
-        ReactDOM.createPortal(
-          <OverlayContainer
-            onClose={handleClose}
-            style={{
-              top: "0px",
-              left: "0px",
-              width: "150px",
-              height: "100px",
-            }}
-          >
-            <Info></Info>
-          </OverlayContainer>,
-          document.documentElement
-        )}
       {parentData &&
         showComponents &&
         ReactDOM.createPortal(
@@ -129,12 +112,18 @@ const App = () => {
           </OverlayContainer>,
           document.documentElement
         )}
-      {parentData &&
-        showComponents &&
+      {fetchedData &&
         ReactDOM.createPortal(
           <div
-            style={{ position: "fixed", left: 0, top: 0, zIndex: 9999 }}
-            dangerouslySetInnerHTML={{ __html: svgHTML || "" }}
+            id="expert-process-backend-svg"
+            style={{
+              position: "fixed",
+              left: "50%",
+              top: "50%",
+              transform: "translate(-50%, -50%)",
+              zIndex: 9999,
+            }}
+            dangerouslySetInnerHTML={{ __html: fetchedData.updatedSvg || "" }}
           ></div>,
           document.documentElement
         )}
