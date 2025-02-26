@@ -26,8 +26,8 @@ def root():
 
 @app.post("/api/analyze-graph")
 def analyze_graph(request: GraphRequest):
-    # with open("data.html", "w") as file:
-    #     file.write(request.data)
+    with open("data.html", "w") as file:
+        file.write(request.data)
 
     if request.type == "test":
 

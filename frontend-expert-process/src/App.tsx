@@ -81,6 +81,13 @@ const App = () => {
     return () => chrome.runtime.onMessage.removeListener(messageListener);
   }, []);
 
+  useEffect(() => {
+    const svgElement = document.getElementById("expert-process-backend-svg");
+    if (svgElement) {
+      svgElement.style.visibility = "visible";
+    }
+  }, [fetchedData]);
+
   const handleClose = () => {
     setShowComponents(false);
     document.documentElement.style.overflow = "";
@@ -90,7 +97,10 @@ const App = () => {
     if (parentData?.element) {
       (parentData.element as HTMLElement).style.transform = "scale(1)";
     }
-    document.getElementById("expert-process-backend-svg")?.remove();
+    const svgElement = document.getElementById("expert-process-backend-svg");
+    if (svgElement) {
+      svgElement.style.visibility = "hidden";
+    }
   };
 
   return (
