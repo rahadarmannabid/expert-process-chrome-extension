@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* .fetched-svg-container {
+  object-fit: contain;
+  width: 100%;
+  max-width: 600px; 
+  height: auto;
+}
+
+.fetched-svg-container svg {
+  width: 100%; 
+  height: auto; 
+} */
+
+.fetched-svg-container {
+  object-fit: contain;
+  height: 100%;
+  width: 100%; /* Automatically adjusts the height to maintain aspect ratio */
+}
+
+.fetched-svg-container svg {
+  width: 100%; /* Make SVG fill the container's width */
+  height: 100%; /* Maintain the aspect ratio */
+}
