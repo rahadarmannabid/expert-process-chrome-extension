@@ -11,7 +11,7 @@ function isGraph(svgElement) {
 
 function createAndAttachIconButton(svgElement) {
   const button = document.createElement("button");
-
+  button.classList.add("expert-submit-button");
   Object.assign(button.style, {
     position: "absolute",
     top: "0",
@@ -55,6 +55,26 @@ function processSVGs() {
     });
 }
 
-chrome.runtime.onMessage.addListener(
-  ({ type }) => type === "PROCESS_SVGS" && processSVGs(),
-);
+function setButtonVisibility(fetchStatus) {
+  const buttons = document.querySelectorAll(".expert-submit-button");
+  if (fetchStatus === "loading") {
+    buttons.forEach((button) =>
+      Object.assign(button.style, {
+        pointerEvents: "none",
+        filter: "grayscale(100%)",
+      }),
+    );
+  } else {
+    buttons.forEach((button) =>
+      Object.assign(button.style, {
+        pointerEvents: "",
+        filter: "",
+      }),
+    );
+  }
+}
+
+chrome.runtime.onMessage.addListener(({ type, payload }) => {
+  if (type === "PROCESS_SVGS") processSVGs();
+  else if (type === "FETCH_STATUS") setButtonVisibility(payload);
+});

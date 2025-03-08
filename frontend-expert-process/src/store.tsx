@@ -27,45 +27,51 @@ function reducer(state: RootState, action: Action): RootState {
     case "setFetchedDataState":
       return {
         ...state,
-        fetchedData: action.payload,
+        fetchedData: {
+          ...action.payload,
+          curriculum: action.payload.curriculum.map((topic) => ({
+            ...topic,
+            updatedSvg: "", // Default empty SVG
+            selected: false, // Default unselected
+          })),
+        },
       };
     default:
       throw new Error(`Unhandled action type: ${action}`);
   }
 }
 
-// Create Contexts
-const StateContext = createContext<RootState | undefined>(undefined);
-const DispatchContext = createContext<React.Dispatch<Action> | undefined>(
-  undefined,
-);
+// Create Store Context
+const StoreContext = createContext<
+  { state: RootState; dispatch: React.Dispatch<Action> } | undefined
+>(undefined);
 
 // Provider Component
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
 
   return (
-    <StateContext.Provider value={state}>
-      <DispatchContext.Provider value={dispatch}>
-        {children}
-      </DispatchContext.Provider>
-    </StateContext.Provider>
+    <StoreContext.Provider value={{ state, dispatch }}>
+      {children}
+    </StoreContext.Provider>
   );
 }
 
 // Custom Hooks for Context Access
-export function useSelector<T>(selector: (state: RootState) => T): T {
-  const state = useContext(StateContext);
-  if (!state) {
-    throw new Error("useAppSelector must be used within a StoreProvider");
+function useStore() {
+  const context = useContext(StoreContext);
+  if (!context) {
+    throw new Error("useStore must be used within a StoreProvider");
   }
+  return context;
+}
+
+export function useSelector<T>(selector: (state: RootState) => T): T {
+  const { state } = useStore();
   return selector(state);
 }
 
 export function useDispatch() {
-  const dispatch = useContext(DispatchContext);
-  if (!dispatch) {
-    throw new Error("useAppDispatch must be used within a StoreProvider");
-  }
+  const { dispatch } = useStore();
   return dispatch;
 }

@@ -12,6 +12,8 @@ export interface CurriculumTopic {
   name: string;
   description: string;
   explanation: TopicExplanation;
+  updatedSvg: string;
+  selected: boolean;
 }
 
 export interface FetchedDataState {
