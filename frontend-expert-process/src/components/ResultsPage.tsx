@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "../store";
 import Button from "./Button";
 import Card from "./Card";
@@ -8,13 +8,15 @@ const ResultsPage = () => {
   const selectedTopic = useSelector((store) => store.selectedTopic);
   const { updatedSvg, curriculum } = useSelector((store) => store.fetchedData);
   const currentTopicSvg = selectedTopic?.updatedSvg || updatedSvg;
+  const [loading, setLoading] = useState(false);
 
   // Fetch Updated SVG when topic changes
   useEffect(() => {
     if (!chrome.runtime || !selectedTopic || selectedTopic.updatedSvg) return; // Prevent unnecessary fetches
 
     console.log("Fetching updated SVG for topic:", selectedTopic.name);
-
+    setLoading(true);
+    
     chrome.runtime.sendMessage(
       {
         type: "FETCH_UPDATED_SVG",
@@ -23,6 +25,7 @@ const ResultsPage = () => {
         },
       },
       (response) => {
+        setLoading(false);
         if (response.status) {
           dispatch({
             type: "setSelectedTopic",
@@ -32,13 +35,18 @@ const ResultsPage = () => {
             },
           });
         }
-      },
+      }
     );
   }, [selectedTopic, dispatch]);
 
   return (
     <div className="flex h-screen w-full flex-col items-center justify-around bg-gray-100 p-4">
-      <Card className="max-h-1/2">
+      <Card className="max-h-1/2 relative">
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-50">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
+          </div>
+        )}
         <div
           className="fetched-svg-container"
           dangerouslySetInnerHTML={{
