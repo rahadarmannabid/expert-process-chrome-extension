@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "../store";
 import Button from "./Button";
 import Card from "./Card";
@@ -6,13 +7,43 @@ const ResultsPage = () => {
   const dispatch = useDispatch();
   const selectedTopic = useSelector((store) => store.selectedTopic);
   const { updatedSvg, curriculum } = useSelector((store) => store.fetchedData);
+  const currentTopicSvg = selectedTopic?.updatedSvg || updatedSvg;
+
+  // Fetch Updated SVG when topic changes
+  useEffect(() => {
+    if (!chrome.runtime || !selectedTopic || selectedTopic.updatedSvg) return; // Prevent unnecessary fetches
+
+    console.log("Fetching updated SVG for topic:", selectedTopic.name);
+
+    chrome.runtime.sendMessage(
+      {
+        type: "FETCH_UPDATED_SVG",
+        payload: {
+          selectedTopic,
+        },
+      },
+      (response) => {
+        if (response.status) {
+          dispatch({
+            type: "setSelectedTopic",
+            payload: {
+              ...selectedTopic,
+              updatedSvg: response.updatedSvg,
+            },
+          });
+        }
+      },
+    );
+  }, [selectedTopic, dispatch]);
 
   return (
     <div className="flex h-screen w-full flex-col items-center justify-around bg-gray-100 p-4">
       <Card className="max-h-1/2">
         <div
           className="fetched-svg-container"
-          dangerouslySetInnerHTML={{ __html: updatedSvg }}
+          dangerouslySetInnerHTML={{
+            __html: currentTopicSvg,
+          }}
         />
       </Card>
 
