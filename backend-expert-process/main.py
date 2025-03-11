@@ -4,7 +4,7 @@ from typing import Any
 from pydantic import BaseModel
 from fastapi import FastAPI, HTTPException
 from dotenv import load_dotenv
-from communicate_gpt import fetch_curriculum  # Import fetch_curriculum instead of get_response
+from communicate_gpt import fetch_curriculum, generate_annotated_visualization  # Import fetch_curriculum instead of get_response
 from openai import OpenAI
 
 # Load environment variables
@@ -69,24 +69,36 @@ def analyze_graph(request: GraphRequest):
         "curriculum": curriculum_data
     }
 
+
 @app.post("/api/update-svg")
 def update_svg(request: SVGUpdateRequest):
     """
-    Fetches an updated SVG based on the selected topic's explanation.
-    This API will be called when the user clicks on the "Explanation" button.
+    Generates an annotated SVG visualization based on the selected topic's name, description, and explanation.
+    This API is called when the user clicks on the "Explanation" button.
     """
+
+    # 🔹 Print received data from frontend
+    print("\n📩 Received data from frontend:")
+    print(json.dumps(request.dict(), indent=2))  # Pretty print JSON request data
+
     try:
-        with open("data1.html", "r") as file:
-            updated_svg  = file.read()
-        # updated_svg = f"""
-        # <div>
-        #     <h3>Updated Visualization for: {request.name}</h3>
-        #     <p><strong>Description:</strong> {request.description}</p>
-        #     <p><strong>Explanation:</strong> {request.explanation['title']}</p>
-        #     <p>{request.explanation['content']}</p>
-        # </div>
-        # """
-        print(updated_svg)  # Debugging output
+        # 🔹 Combine 'name' and 'description' as the topic title
+        topic_title = f"{request.name}: {request.description}"
+
+        # 🔹 Use 'explanation' field directly
+        explanation = request.explanation
+
+        # 🔹 Generate annotated visualization dynamically
+        updated_svg = generate_annotated_visualization(explanation, topic_title, max_retries=2)
+
+        # if not updated_svg:
+        #     raise ValueError("Failed to generate annotated visualization.")
+
+        # 🔹 Print updated SVG before sending response
+        print("\n✅ Sending updated SVG to frontend:")
+
         return {"status": True, "updatedSvg": updated_svg}
+
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error updating SVG: {str(e)}")
+        print("❌ Error generating annotated visualization:", str(e))
+        raise HTTPException(status_code=500, detail=f"Error generating annotated visualization: {str(e)}")
