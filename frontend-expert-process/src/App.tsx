@@ -1,38 +1,63 @@
 import { useEffect, useState } from "react";
-import FallbackPage from "./components/FallbackPage";
-import { useDispatch, useSelector } from "./store";
-import { Message } from "./types";
-import ResultsPage from "./components/ResultsPage";
+import ResultsPage from "./page/ResultsPage";
+import FallbackPage from "./page/FallbackPage";
 import LoadingOverlay from "./components/LoadingOverlay";
+import { Curriculum, Message } from "./types";
 
 const App = () => {
-  const dispatch = useDispatch();
-  const [status, setStatus] = useState("init");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [curriculum, setCurriculum] = useState<Curriculum>([]);
+  const [elementHTML, setElementHTML] = useState<string>("");
 
+  const fetchData = () => {
+    if (!elementHTML) return; // No element available
+
+    setLoading(true);
+
+    fetch("http://localhost:8000/api/analyze-graph", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: elementHTML }),
+    })
+      .then((response) => response.json())
+      .then((responseJSON) => setCurriculum(responseJSON.curriculum))
+      .catch((error) => setError(error.message))
+      .finally(() => {
+        setLoading(false);
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+          const tabId = tabs[0]?.id;
+          if (tabId) {
+            chrome.tabs.sendMessage(tabId, {
+              type: "ENABLE_BUTTONS",
+            });
+          }
+        });
+      });
+  };
+
+  // Handle the message event and set the elementHTML
   useEffect(() => {
-    if (!chrome.runtime) return; // Required to use "npm run dev" to build components
-
     const handleMessage = ({ type, payload }: Message) => {
-      if (type === "DISPLAY_DATA") {
-        dispatch({ type: "setFetchedDataState", payload });
-      } else if (type === "FETCH_STATUS") {
-        setStatus(payload);
-      }
+      if (type === "RECEIVE_ELEMENT") setElementHTML(payload.elementHTML);
     };
-
     chrome.runtime.onMessage.addListener(handleMessage);
     return () => chrome.runtime.onMessage.removeListener(handleMessage);
   }, []);
-  const { status: fetched } = useSelector((store) => store.fetchedData);
 
-  // When overlay is first opened
-  if (status === "init") return <LoadingOverlay />;
+  // Fetch the data when elementHTML changes
+  useEffect(fetchData, [elementHTML]);
 
-  return (
-    <>
-      {status === "loading" && <LoadingOverlay />}
-      {status === "success" || fetched ? <ResultsPage /> : <FallbackPage />}
-    </>
+  // Display loading overlay if loading or fetch error occurred
+  if (loading) return <LoadingOverlay />;
+  if (error)
+    return <div style={{ color: "red", padding: "20px" }}>Error: {error}</div>;
+
+  // Render the fetched curriculum or fallback if not fetched
+  return curriculum && elementHTML ? (
+    <ResultsPage curriculum={curriculum} elementHTML={elementHTML} />
+  ) : (
+    <FallbackPage />
   );
 };
 

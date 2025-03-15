@@ -17,68 +17,29 @@ chrome.action.onClicked.addListener((tab) => {
   );
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const tabId = sender?.tab?.id;
+chrome.runtime.onMessage.addListener((message, sender) => {
   switch (message.type) {
-    case "open_side_panel": {
+    case "SEND_TO_SIDE_PANEL": {
+      const tabId = sender.tab?.id;
+
+      if (!tabId) return console.error("No tabId found");
+
       chrome.sidePanel.setOptions({
-        tabId: tabId,
+        tabId,
         path: "index.html",
         enabled: true,
       });
-      chrome.sidePanel.open({ tabId: tabId });
+
+      chrome.sidePanel.open({ tabId });
+
+      new Promise((resolve) => setTimeout(resolve, 1000)).then(() =>
+        chrome.runtime.sendMessage({
+          type: "RECEIVE_ELEMENT",
+          payload: message.payload,
+        }),
+      );
+
       break;
-    }
-    case "FETCH_ANALYZED_DATA": {
-      const { elementType, elementHTML } = message.payload;
-
-      sendFetchStatus(tabId, "loading");
-
-      fetch("http://localhost:8000/api/analyze-graph", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: elementType, data: elementHTML }),
-      })
-        .then((response) => response.json())
-        .then((responseJSON) => {
-          chrome.runtime.sendMessage({
-            type: "DISPLAY_DATA",
-            payload: responseJSON,
-          });
-
-          sendFetchStatus(tabId, "success");
-        })
-        .catch((error) => {
-          console.error(error.message);
-          sendFetchStatus(tabId, "error");
-        });
-
-      return true;
-    }
-    case "FETCH_UPDATED_SVG": {
-      const { selectedTopic } = message.payload;
-      const { updatedSvg, selected, ...fetchedTopic } = selectedTopic;
-
-      fetch("http://localhost:8000/api/update-svg", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fetchedTopic),
-      })
-        .then((response) => response.json())
-        .then((responseJSON) => {
-          sendResponse(responseJSON);
-        });
-        
-      return true;
     }
   }
 });
-
-function sendFetchStatus(tabId, status) {
-  // Send status to content script and side panel
-  chrome.tabs.sendMessage(tabId, {
-    type: "FETCH_STATUS",
-    payload: status,
-  });
-  chrome.runtime.sendMessage({ type: "FETCH_STATUS", payload: status });
-}
