@@ -23,7 +23,6 @@ app = FastAPI()
 
 # Model for incoming graph requests
 class GraphRequest(BaseModel):
-    type: str
     data: Any
 
 # Model for SVG update requests

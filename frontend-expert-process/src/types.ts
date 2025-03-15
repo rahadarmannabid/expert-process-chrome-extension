@@ -12,17 +12,12 @@ export interface CurriculumTopic {
   name: string;
   description: string;
   explanation: TopicExplanation;
-  updatedSvg: string;
-  selected: boolean;
 }
 
-export interface FetchedDataState {
+export type Curriculum = CurriculumTopic[];
+
+export interface FetchedCurriculum {
   status: boolean;
   updatedSvg: string;
-  curriculum: CurriculumTopic[];
-}
-
-export interface RootState {
-  selectedTopic: CurriculumTopic | null;
-  fetchedData: FetchedDataState;
+  curriculum: Curriculum;
 }

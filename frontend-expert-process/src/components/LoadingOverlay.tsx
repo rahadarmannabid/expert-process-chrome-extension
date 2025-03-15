@@ -1,7 +1,7 @@
 const LoadingOverlay = () => {
   return (
     <div
-      className="fixed z-50 flex h-screen w-screen items-center justify-center"
+      className="absolute z-50 flex h-full w-full items-center justify-center"
       style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
     >
       <div role="status">
