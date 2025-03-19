@@ -1,20 +1,5 @@
-const injectedTabs = new Set();
-
 chrome.action.onClicked.addListener((tab) => {
-  if (injectedTabs.has(tab.id)) {
-    return chrome.tabs.sendMessage(tab.id, { type: "PROCESS_SVGS" });
-  }
-
-  chrome.scripting.executeScript(
-    {
-      target: { tabId: tab.id },
-      files: ["inject_icons.js"],
-    },
-    () => {
-      injectedTabs.add(tab.id);
-      chrome.tabs.sendMessage(tab.id, { type: "PROCESS_SVGS" });
-    },
-  );
+  chrome.tabs.sendMessage(tab.id, { type: "PROCESS_SVGS" });
 });
 
 chrome.runtime.onMessage.addListener((message, sender) => {
