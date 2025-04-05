@@ -5,11 +5,18 @@ import LoadingOverlay from "../components/LoadingOverlay";
 import { CurriculumTopic } from "../types";
 
 interface ResultsPageProps {
-  elementHTML: string;
   curriculum: CurriculumTopic[];
+  elementHTML: string;
+  graphId: string;
+  page: string;
 }
 
-const ResultsPage: FC<ResultsPageProps> = ({ curriculum, elementHTML }) => {
+const ResultsPage: FC<ResultsPageProps> = ({
+  curriculum,
+  elementHTML,
+  graphId,
+  page,
+}) => {
   const [loading, setLoading] = useState(false);
   const [fetchedSvg, setFetchedSvg] = useState<string | null>(null);
   const [currentTopic, setCurrentTopic] = useState<CurriculumTopic | null>(
@@ -46,6 +53,26 @@ const ResultsPage: FC<ResultsPageProps> = ({ curriculum, elementHTML }) => {
       })
       .finally(() => setLoading(false));
   }, [currentTopic]);
+
+  useEffect(() => {
+    if (fetchedSvg === null) return;
+    const updateSvg = async () => {
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+
+      if (tab.id) {
+        chrome.tabs.sendMessage(tab.id, {
+          type: "REPLACE_SVG",
+          payload: { newSvg: fetchedSvg, graphId, page },
+        });
+      } else {
+        console.error("No active tab found.");
+      }
+    };
+    updateSvg();
+  }, [fetchedSvg]);
 
   const handleExplanationClick = (topic: CurriculumTopic) => {
     setCurrentTopic(topic);

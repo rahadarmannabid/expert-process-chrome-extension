@@ -9,6 +9,8 @@ const App = () => {
   const [error, setError] = useState("");
   const [curriculum, setCurriculum] = useState<Curriculum>([]);
   const [elementHTML, setElementHTML] = useState<string>("");
+  const [graphId, setGraphId] = useState<string>("");
+  const [page, setPage] = useState<string>("");
 
   const fetchData = () => {
     if (!elementHTML) return; // No element available
@@ -39,7 +41,11 @@ const App = () => {
   // Handle the message event and set the elementHTML
   useEffect(() => {
     const handleMessage = ({ type, payload }: Message) => {
-      if (type === "RECEIVE_ELEMENT") setElementHTML(payload.elementHTML);
+      if (type === "RECEIVE_ELEMENT") {
+        setElementHTML(payload.elementHTML);
+        setGraphId(payload.graphId);
+        setPage(payload.page);
+      }
     };
     chrome.runtime.onMessage.addListener(handleMessage);
     return () => chrome.runtime.onMessage.removeListener(handleMessage);
@@ -55,7 +61,7 @@ const App = () => {
 
   // Render the fetched curriculum or fallback if not fetched
   return curriculum && elementHTML ? (
-    <ResultsPage curriculum={curriculum} elementHTML={elementHTML} />
+    <ResultsPage curriculum={curriculum} elementHTML={elementHTML} graphId={graphId} page={page}/>
   ) : (
     <FallbackPage />
   );

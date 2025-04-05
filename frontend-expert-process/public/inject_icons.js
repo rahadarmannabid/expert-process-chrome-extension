@@ -40,8 +40,6 @@ function createAndAttachIconButton(svgElement) {
 
   // Attach event listener
   button.onclick = () => {
-    disableButtons(true);
-
     svgElement.scrollIntoView({
       behavior: "smooth",
       block: "center",
@@ -51,8 +49,12 @@ function createAndAttachIconButton(svgElement) {
       type: "SEND_TO_SIDE_PANEL",
       payload: {
         elementHTML: svgElement.outerHTML,
+        graphId: svgElement.dataset.expertGraphId,
+        page: document.documentElement.innerHTML,
       },
     });
+
+    disableButtons(true);
   };
 
   svgElement.parentElement.appendChild(button);
@@ -89,7 +91,24 @@ function disableButtons(enabled) {
   }
 }
 
+function replaceSVG({ newSvg, graphId }) {
+  const targetSvg = document.querySelector(
+    `svg[data-expert-graph-id="${graphId}"]`,
+  );
+  if (targetSvg && newSvg) {
+    console.log("Replacing SVG", targetSvg);
+    console.log("Replacing newSvg", newSvg);
+    targetSvg.outerHTML = newSvg;
+  }
+}
+
+function replacePage({page}) {
+  console.log("Replacing page", page);
+  document.documentElement.innerHTML = page;
+}
+
 chrome.runtime.onMessage.addListener(({ type, payload }) => {
   if (type === "PROCESS_SVGS") processSVGs();
   else if (type === "ENABLE_BUTTONS") disableButtons(false);
+  else if (type === "REPLACE_SVG") replacePage(payload);
 });
