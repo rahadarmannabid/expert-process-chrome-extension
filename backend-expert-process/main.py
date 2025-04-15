@@ -51,7 +51,7 @@ def root():
 
 
 @app.post("/api/analyze-graph")
-def analyze_graph(request: GraphRequest, skip_fetch: bool = True):
+def analyze_graph(request: GraphRequest, skip_fetch: bool = False):
     """
     Handles incoming visualization data and generates a curriculum using OpenAI.
     """
@@ -145,7 +145,7 @@ def analyze_graph(request: GraphRequest, skip_fetch: bool = True):
 
 
 @app.post("/api/update-svg")
-def update_svg(request: SVGUpdateRequest, skip_fetch: bool = True):
+def update_svg(request: SVGUpdateRequest, skip_fetch: bool = False):
     """
     Generates an annotated SVG visualization based on the selected topic's name, description, and explanation.
     This API is called when the user clicks on the "Explanation" button.

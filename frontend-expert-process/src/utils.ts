@@ -18,6 +18,7 @@ export function openReactApp() {
 }
 
 export function closeReactApp() {
+  deleteSvgCopies();
   enableScroll();
   iconButtonsState("enable");
 
@@ -48,6 +49,7 @@ export function sendChromeMessage(message: ChromeMessage): Promise<any> {
     });
   });
 }
+
 type ButtonState = "enable" | "disable";
 export function iconButtonsState(state: ButtonState) {
   const buttons: NodeListOf<HTMLElement> = document.querySelectorAll(
@@ -60,50 +62,19 @@ export function iconButtonsState(state: ButtonState) {
   }
 }
 
-export function getSvgReference(svgId: string) {
-  // Locate the SVG element in the document
-  const svgRef = document.querySelector(
-    `svg[data-expert-graph-id="${svgId}"]`,
-  ) as HTMLElement;
-  if (!svgRef) return null;
-  return svgRef;
+export function getSvgReference(
+  svgId: string,
+  copy = false,
+): SVGSVGElement | null {
+  if (copy) {
+    return document.querySelector(`svg[data-expert-svg-copy-id="${svgId}"]`);
+  }
+  return document.querySelector(`svg[data-expert-graph-id="${svgId}"]`);
 }
 
-export function switchSvg(
-  svgId: string,
-  newSvgContent: string = "",
-  revert: boolean = false,
-): void {
-  // Get the current SVG element using your helper.
-  const svgElement = getSvgReference(svgId);
-  if (!svgElement) return; // Invalid SVG
-  if (!svgElement.parentElement) return; // Invalid SVG
-
-  if (revert) {
-    // Find the appended SVG copy using its data attribute.
-    const svgCopy = svgElement.parentElement.querySelector(
-      `svg[data-new-svg="${svgId}"]`,
-    );
-    if (!svgCopy) return; // No copy to revert
-    // Remove the appended SVG.
-    svgCopy.remove();
-    // Restore display of the original SVG.
-    svgElement.style.display = "";
-  } else {
-    if (!newSvgContent) return;
-
-    // Create a container to hold the new SVG markup.
-    const newSvgContainer = document.createElement("div");
-    newSvgContainer.innerHTML = newSvgContent;
-    // Rename to avoid naming collisions with the parameter.
-    const newSvgEl = newSvgContainer.querySelector("svg");
-    if (!newSvgEl) return; // Provided new SVG content is invalid
-
-    // Mark the new SVG copy so it can be found later on revert.
-    newSvgEl.setAttribute("data-new-svg", svgId);
-    // Append the new SVG copy to the parent of the original SVG.
-    svgElement.parentElement.append(newSvgEl);
-    // Hide the original SVG.
-    svgElement.style.display = "none";
-  }
+export function deleteSvgCopies() {
+  const allSvgCopies: NodeListOf<SVGSVGElement> = document.querySelectorAll(
+    `svg[data-expert-svg-copy-id]`,
+  );
+  allSvgCopies.forEach((copy) => copy.remove());
 }

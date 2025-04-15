@@ -1,9 +1,15 @@
 import Button from "./components/Button";
 import Card from "./components/Card";
 import { Topic } from "./types";
-import { getSvgReference, sendChromeMessage } from "./utils";
+import {
+  closeReactApp,
+  deleteSvgCopies,
+  getSvgReference,
+  sendChromeMessage,
+} from "./utils";
 import { useCurriculumContext } from "./context/CurriculumContext";
 import Spotlight from "./components/SpotLight";
+import { useState } from "react";
 
 const ResultsPage = () => {
   const {
@@ -19,6 +25,8 @@ const ResultsPage = () => {
   const selectedTopic = getSelectedTopic();
 
   if (!selectedCurriculum) return null;
+
+  const [displayCopy, setDisplayCopy] = useState(false);
 
   // Handle topic selection: mark the topic as visited and update its status.
   const handleTopicSelection = async (topic: Topic) => {
@@ -44,10 +52,19 @@ const ResultsPage = () => {
           updateTopic(currentSvgId, {
             ...topic,
             svgStatus: "success",
-            newSvg: response.updatedSvg,
+            newSvg: response.updatedSvg.trim(),
           });
-          // Switch display to the updated SVG.
-          // switchSvg(currentSvgId, response.updatedSvg);
+
+          const template = document.createElement("template");
+          template.innerHTML = response.updatedSvg.trim();
+          const svgCopy = template.content.querySelector("svg");
+          if (!svgCopy) return null;
+
+          svgCopy.setAttribute("data-expert-svg-copy-id", currentSvgId);
+          svgElement.parentNode?.insertBefore(svgCopy, svgElement);
+          svgElement.style.display = "none";
+
+          setDisplayCopy(true);
         } catch (error) {
           updateTopic(currentSvgId, { ...topic, svgStatus: "failure" });
         }
@@ -58,8 +75,20 @@ const ResultsPage = () => {
         break;
       }
       case "success": {
-        // Already updated—switch to the new SVG.
-        // switchSvg(currentSvgId, topic.newSvg);
+        deleteSvgCopies();
+        const svgElement = getSvgReference(currentSvgId);
+        if (!svgElement) return;
+
+        const template = document.createElement("template");
+        template.innerHTML = topic.newSvg;
+        const svgCopy = template.content.querySelector("svg");
+        if (!svgCopy) return null;
+
+        svgCopy.setAttribute("data-expert-svg-copy-id", currentSvgId);
+        svgElement.parentNode?.insertBefore(svgCopy, svgElement);
+        svgElement.style.display = "none";
+
+        setDisplayCopy(true);
         break;
       }
       case "failure": {
@@ -71,10 +100,16 @@ const ResultsPage = () => {
     }
   };
 
-  const handleExplanationClose = (topic: Topic) => {
-    // switchSvg(selectedCurriculum.svgId, topic.newSvg, true);
-    console.log(topic);
+  const handleExplanationClose = () => {
+    const copySvg = getSvgReference(selectedCurriculum.svgId, true)!;
+    if (copySvg) {
+      const originalSvg = copySvg.nextElementSibling as SVGSVGElement;
+      originalSvg.style.display = "";
+      copySvg.remove();
+    }
+
     setSelectedTopic(undefined);
+    setDisplayCopy(false);
   };
 
   // Calculate the position of the SVG element at render time.
@@ -82,10 +117,18 @@ const ResultsPage = () => {
   const position = svgElement ? svgElement.getBoundingClientRect().bottom : 0;
 
   return (
-    <div className="h-screen w-screen">
-      <Spotlight svgId={selectedCurriculum.svgId} />
+    <div>
+      <Spotlight
+        svgId={selectedCurriculum.svgId}
+        copy={displayCopy}
+        onClose={() => {
+          handleExplanationClose();
+          closeReactApp();
+        }}
+        loading={!!(selectedTopic && selectedTopic.svgStatus === "loading")}
+      />
       <div
-        className="fixed flex w-full flex-row items-center justify-around p-4 gap-4"
+        className="fixed flex w-full flex-row items-center justify-around gap-4 p-4"
         style={{
           top: `${position}px`,
           height: `${window.innerHeight - position}px`,
@@ -119,12 +162,7 @@ const ResultsPage = () => {
                       </p>
                     </div>
                     <Button onClick={() => handleTopicSelection(topic)}>
-                      Explanation{" "}
-                      {selectedTopic &&
-                      selectedTopic.name === topic.name &&
-                      topic.svgStatus === "loading"
-                        ? "..."
-                        : ""}
+                      Explanation
                     </Button>
                   </div>
                 </div>
@@ -140,9 +178,7 @@ const ResultsPage = () => {
               <h5 className="mr-4 text-xl font-semibold text-slate-800">
                 {selectedTopic.explanation.title}
               </h5>
-              <Button onClick={() => handleExplanationClose(selectedTopic)}>
-                Close
-              </Button>
+              <Button onClick={handleExplanationClose}>Close</Button>
             </div>
             <p className="overflow-auto leading-normal font-light text-slate-600">
               {selectedTopic.explanation.content}
