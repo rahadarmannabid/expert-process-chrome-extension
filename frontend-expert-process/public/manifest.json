@@ -8,7 +8,7 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["sidePanel", "scripting", "tabs"],
+  "permissions": ["sidePanel", "scripting", "tabs", "storage"],
   "host_permissions": ["*://*/*"],
   "background": {
     "service_worker": "background.js"
@@ -20,7 +20,7 @@
   "content_scripts": [
     {
       "matches": ["*://*/*"],
-      "js": ["inject_icons.js"]
+      "js": ["inject_icons.js", "inject_react.js"]
     }
   ],
   "web_accessible_resources": [

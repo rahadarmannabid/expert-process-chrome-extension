@@ -1,23 +1,38 @@
-export interface Message {
+export interface ChromeMessage {
   type: string;
-  payload: any;
+  payload: unknown;
 }
 
-export interface TopicExplanation {
+// This represents the raw topic data fetched from the backend.
+export interface RawTopic {
+  name: string;
+  description: string;
+  explanation: Explanation;
+}
+export type SvgId = string;
+export type TopicName = string;
+
+export type FetchStatus = "idle" | "loading" | "success" | "failure";
+
+export interface Explanation {
   title: string;
   content: string;
 }
 
-export interface CurriculumTopic {
-  name: string;
+export interface Topic {
+  svgStatus: FetchStatus;
+  newSvg: string;
+  name: TopicName;
   description: string;
-  explanation: TopicExplanation;
+  explanation: Explanation;
 }
 
-export type Curriculum = CurriculumTopic[];
+export interface Curriculum {
+  svgId: SvgId;
+  status: string;
+  topics: Map<TopicName, Topic>;
+}
 
-export interface FetchedCurriculum {
-  status: boolean;
-  updatedSvg: string;
-  curriculum: Curriculum;
+export interface RootState {
+  curriculumMap: Map<SvgId, Curriculum>;
 }

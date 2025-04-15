@@ -45,16 +45,12 @@ function createAndAttachIconButton(svgElement) {
       block: "center",
     });
 
-    chrome.runtime.sendMessage({
-      type: "SEND_TO_SIDE_PANEL",
-      payload: {
-        elementHTML: svgElement.outerHTML,
-        graphId: svgElement.dataset.expertGraphId,
-        page: document.documentElement.innerHTML,
-      },
+    chrome.storage.local.set({
+      isOpen: true,
+      svgId: svgElement.dataset.expertGraphId,
     });
 
-    disableButtons(true);
+    // buttonState("disable");
   };
 
   svgElement.parentElement.appendChild(button);
@@ -65,50 +61,33 @@ function processSVGs() {
     .querySelectorAll("svg:not([data-expert-graph-id])")
     .forEach((svgElement) => {
       if (isGraph(svgElement)) {
-        console.log(svgElement);
         svgElement.dataset.expertGraphId = crypto.randomUUID();
         createAndAttachIconButton(svgElement);
       }
     });
 }
 
-function disableButtons(enabled) {
+function buttonState(state) {
   const buttons = document.querySelectorAll(".expert-submit-button");
-  if (enabled) {
-    buttons.forEach((button) =>
-      Object.assign(button.style, {
-        pointerEvents: "none",
-        filter: "grayscale(100%)",
-      }),
-    );
-  } else {
+  if (state === "enable") {
     buttons.forEach((button) =>
       Object.assign(button.style, {
         pointerEvents: "",
         filter: "",
       }),
     );
+  } else if (state === "disable") {
+    buttons.forEach((button) =>
+      Object.assign(button.style, {
+        pointerEvents: "none",
+        filter: "grayscale(100%)",
+      }),
+    );
   }
 }
 
-function replaceSVG({ newSvg, graphId }) {
-  const targetSvg = document.querySelector(
-    `svg[data-expert-graph-id="${graphId}"]`,
-  );
-  if (targetSvg && newSvg) {
-    console.log("Replacing SVG", targetSvg);
-    console.log("Replacing newSvg", newSvg);
-    targetSvg.outerHTML = newSvg;
-  }
-}
-
-function replacePage({page}) {
-  console.log("Replacing page", page);
-  document.documentElement.innerHTML = page;
-}
-
-chrome.runtime.onMessage.addListener(({ type, payload }) => {
+chrome.runtime.onMessage.addListener(({ type }) => {
   if (type === "PROCESS_SVGS") processSVGs();
-  else if (type === "ENABLE_BUTTONS") disableButtons(false);
-  else if (type === "REPLACE_SVG") replacePage(payload);
+  if (type === "ENABLE_BUTTONS") buttonState("enable");
+  if (type === "DISABLE_BUTTONS") buttonState("disable");
 });

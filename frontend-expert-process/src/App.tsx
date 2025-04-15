@@ -1,69 +1,118 @@
-import { useEffect, useState } from "react";
-import ResultsPage from "./page/ResultsPage";
-import FallbackPage from "./page/FallbackPage";
 import LoadingOverlay from "./components/LoadingOverlay";
-import { Curriculum, Message } from "./types";
+import { useEffect, useState } from "react";
+import { closeReactApp, openReactApp, sendChromeMessage } from "./utils";
+import Spotlight from "./components/SpotLight";
+import { RawTopic, Topic } from "./types";
 
-const App = () => {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [curriculum, setCurriculum] = useState<Curriculum>([]);
-  const [elementHTML, setElementHTML] = useState<string>("");
-  const [graphId, setGraphId] = useState<string>("");
-  const [page, setPage] = useState<string>("");
+interface DisplayDataProps {
+  svgId: string;
+  topics: Topic[];
+}
 
-  const fetchData = () => {
-    if (!elementHTML) return; // No element available
-
-    setLoading(true);
-
-    fetch("http://localhost:8000/api/analyze-graph", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: elementHTML }),
-    })
-      .then((response) => response.json())
-      .then((responseJSON) => setCurriculum(responseJSON.curriculum))
-      .catch((error) => setError(error.message))
-      .finally(() => {
-        setLoading(false);
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-          const tabId = tabs[0]?.id;
-          if (tabId) {
-            chrome.tabs.sendMessage(tabId, {
-              type: "ENABLE_BUTTONS",
-            });
-          }
-        });
-      });
-  };
-
-  // Handle the message event and set the elementHTML
+const DisplayData: React.FC<DisplayDataProps> = ({ svgId, topics }) => {
   useEffect(() => {
-    const handleMessage = ({ type, payload }: Message) => {
-      if (type === "RECEIVE_ELEMENT") {
-        setElementHTML(payload.elementHTML);
-        setGraphId(payload.graphId);
-        setPage(payload.page);
-      }
-    };
-    chrome.runtime.onMessage.addListener(handleMessage);
-    return () => chrome.runtime.onMessage.removeListener(handleMessage);
+    console.log("DisplayData mounted");
   }, []);
 
-  // Fetch the data when elementHTML changes
-  useEffect(fetchData, [elementHTML]);
+  return (
+    <>
+      {/* Only add the spotlight if a svgId exists */}
+      <Spotlight svgId={svgId} />
+      <div>{topics.toString()}</div>
+    </>
+  );
+};
 
-  // Display loading overlay if loading or fetch error occurred
-  if (loading) return <LoadingOverlay />;
-  if (error)
-    return <div style={{ color: "red", padding: "20px" }}>Error: {error}</div>;
+const App = () => {
+  const [svgId, setSvgId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [topics, setTopics] = useState<Topic[]>([]);
 
-  // Render the fetched curriculum or fallback if not fetched
-  return curriculum && elementHTML ? (
-    <ResultsPage curriculum={curriculum} elementHTML={elementHTML} graphId={graphId} page={page}/>
-  ) : (
-    <FallbackPage />
+  useEffect(() => {
+    // Single async handler for storage changes
+    const handleStorageChange = async (changes: any) => {
+      console.log("Changes", changes);
+      if (changes.isOpen?.newValue) {
+        openReactApp();
+
+        if (changes.svgId) {
+          const svgIdValue = changes.svgId.newValue;
+          console.log("svgId changed, fetching new data for", svgIdValue);
+
+          // Locate the SVG element in the document
+          const originalSvg = document.querySelector(
+            `svg[data-expert-graph-id="${svgIdValue}"]`,
+          );
+          if (!originalSvg) {
+            console.error("SVG not found");
+            return;
+          }
+
+          // Update state to indicate a new svgId is loading
+          setSvgId(svgIdValue);
+          setLoading(true);
+
+          try {
+            // First, fetch the topics (curriculum) data
+            const curriculumResponse = await sendChromeMessage({
+              type: "FETCH_CURRICULUM",
+              payload: { svgHTML: originalSvg.outerHTML },
+            });
+
+            const fetchedTopics: Topic[] = curriculumResponse.curriculum.map(
+              (topic: RawTopic) => ({
+                ...topic,
+                svgStatus: "idle", // Default value for svgStatus
+                newSvg: "", // Default value for newSvg
+              }),
+            );
+
+            console.log("Topics response", fetchedTopics);
+
+            // Update state with the fetched topics
+            setTopics(fetchedTopics);
+            setLoading(false);
+
+            // Then, fetch the first SVG for faster loading based on the first topic
+            const svgResponse = await sendChromeMessage({
+              type: "FETCH_SVG",
+              payload: {
+                svgHTML: originalSvg.outerHTML,
+                topic: fetchedTopics[0],
+              },
+            });
+
+            const newSvg: string = svgResponse.updatedSvg;
+            console.log("SVG response", newSvg);
+
+            // Update the first topic with the new SVG details and status
+            setTopics([
+              { ...fetchedTopics[0], svgStatus: "success", newSvg: newSvg },
+              ...fetchedTopics.slice(1),
+            ]);
+          } catch (error) {
+            console.error("Error fetching data:", error);
+            setLoading(false);
+          }
+        }
+      }
+    };
+
+    chrome.storage.onChanged.addListener(handleStorageChange);
+    return () => chrome.storage.onChanged.removeListener(handleStorageChange);
+  }, []);
+
+  return (
+    <div>
+      {loading ? (
+        <LoadingOverlay
+          message={svgId ? svgId : "Not set"}
+          onClose={closeReactApp}
+        />
+      ) : (
+        <DisplayData svgId={svgId} topics={topics} />
+      )}
+    </div>
   );
 };
 
