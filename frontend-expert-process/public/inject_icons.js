@@ -40,17 +40,27 @@ function createAndAttachIconButton(svgElement) {
 
   // Attach event listener
   button.onclick = () => {
-    svgElement.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
+    const rect = svgElement.getBoundingClientRect();
+    const elementTopAbsolute = rect.top + window.pageYOffset;
+    const offset = window.innerHeight * 0.2;
+
+    // Smoothly scroll to the computed position.
+    window.scrollTo({
+      top: elementTopAbsolute - offset,
+      behavior: "instant",
     });
+
+    // svgElement.scrollIntoView({
+    //   behavior: "smooth",
+    //   block: "center",
+    // });
 
     chrome.storage.local.set({
       isOpen: true,
       svgId: svgElement.dataset.expertGraphId,
     });
 
-    // buttonState("disable");
+    iconButtonsState("disable");
   };
 
   svgElement.parentElement.appendChild(button);
@@ -67,27 +77,15 @@ function processSVGs() {
     });
 }
 
-function buttonState(state) {
+function iconButtonsState(state) {
   const buttons = document.querySelectorAll(".expert-submit-button");
   if (state === "enable") {
-    buttons.forEach((button) =>
-      Object.assign(button.style, {
-        pointerEvents: "",
-        filter: "",
-      }),
-    );
+    buttons.forEach((button) => (button.style.display = ""));
   } else if (state === "disable") {
-    buttons.forEach((button) =>
-      Object.assign(button.style, {
-        pointerEvents: "none",
-        filter: "grayscale(100%)",
-      }),
-    );
+    buttons.forEach((button) => (button.style.display = "none"));
   }
 }
 
 chrome.runtime.onMessage.addListener(({ type }) => {
   if (type === "PROCESS_SVGS") processSVGs();
-  if (type === "ENABLE_BUTTONS") buttonState("enable");
-  if (type === "DISABLE_BUTTONS") buttonState("disable");
 });

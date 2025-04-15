@@ -16,6 +16,7 @@ if not api_key:
 # Initialize OpenAI client with the API key from environment variables
 client = OpenAI(api_key=api_key)
 
+
 def get_response(prompt):
 
     # Send a chat request to OpenAI with the user's input
@@ -27,16 +28,15 @@ def get_response(prompt):
     return chat_completion.choices[0].message.content
 
 
-
-
-def fetch_curriculum(max_retries=2):
+def fetch_curriculum(svgHTML, max_retries=2):
     """
     Function to fetch curriculum data with a maximum retry limit.
     Retries if JSON parsing fails or OpenAI response is invalid.
     """
-    with open("data.html", "r") as file:
-        chart_data = file.read()
+    # with open("data.html", "r") as file:
+    #     chart_data = file.read()
 
+    chart_data = svgHTML
 
     # Constructing the prompt_v1
     prompt = f"""
@@ -92,7 +92,9 @@ def fetch_curriculum(max_retries=2):
 
             # Remove Markdown formatting if present
             if curriculum_data.startswith("```json"):
-                curriculum_data = curriculum_data.replace("```json", "").replace("```", "").strip()
+                curriculum_data = (
+                    curriculum_data.replace("```json", "").replace("```", "").strip()
+                )
 
             # Attempt to parse the JSON safely
             curriculum_data = json.loads(curriculum_data)
@@ -120,15 +122,18 @@ def fetch_curriculum(max_retries=2):
 
 import time
 
-def generate_annotated_visualization(explanation, topic_title, max_retries=2):
+
+def generate_annotated_visualization(svgHTML, explanation, topic_title, max_retries=2):
     """
     Function to generate an annotated visualization based on provided chart data and explanation.
     It attempts to retrieve and modify the visualization following annotation strategies.
     """
 
     # Load the visualization chart data
-    with open("data.html", "r") as file:
-        chart_code = file.read()
+    # with open("data.html", "r") as file:
+    #     chart_code = file.read()
+
+    chart_code = svgHTML
 
     # Constructing the annotation prompt
     prompt = f"""
@@ -171,7 +176,11 @@ def generate_annotated_visualization(explanation, topic_title, max_retries=2):
             print("Raw Output from AI:\n", annotated_visualization)  # Debugging step
 
             # 🔹 Step 1: Extract Code from Markdown Blocks (Correct Extraction)
-            code_match = re.search(r"```(?:html|svg|javascript|js|d3)?\n(.*?)```", annotated_visualization, re.DOTALL)
+            code_match = re.search(
+                r"```(?:html|svg|javascript|js|d3)?\n(.*?)```",
+                annotated_visualization,
+                re.DOTALL,
+            )
 
             if code_match:
                 annotated_visualization = code_match.group(1).strip()
@@ -179,14 +188,28 @@ def generate_annotated_visualization(explanation, topic_title, max_retries=2):
                 print("⚠️ No explicit Markdown code block found. Using raw response.")
 
             # 🔹 Step 2: Ensure the Output Contains Valid Visualization Code
-            validation_keywords = ["<!doctype html>", "<svg", "d3.select", "<canvas", "<script", "<div"]
-            is_valid = any(keyword in annotated_visualization.lower() for keyword in validation_keywords)
+            validation_keywords = [
+                "<!doctype html>",
+                "<svg",
+                "d3.select",
+                "<canvas",
+                "<script",
+                "<div",
+            ]
+            is_valid = any(
+                keyword in annotated_visualization.lower()
+                for keyword in validation_keywords
+            )
 
             if not is_valid:
-                raise ValueError("Generated output does not appear to be valid visualization code.")
+                raise ValueError(
+                    "Generated output does not appear to be valid visualization code."
+                )
 
             print("✅ Successfully generated annotated visualization!")
-            return annotated_visualization  # Return the full modified visualization code
+            return (
+                annotated_visualization  # Return the full modified visualization code
+            )
 
         except ValueError as e:
             print(f"⚠️ Unexpected data format: {str(e)}. Retrying...")
@@ -200,9 +223,7 @@ def generate_annotated_visualization(explanation, topic_title, max_retries=2):
     return None  # Return None if all retries fail
 
 
-
-
-#testing the functions
+# testing the functions
 # curriculum_data = fetch_curriculum()
 
 # # Final check and print
@@ -211,7 +232,7 @@ def generate_annotated_visualization(explanation, topic_title, max_retries=2):
 # else:
 #     print("Failed to retrieve valid curriculum data after retries.")
 
-#annotated visualization check
+# annotated visualization check
 
 # explanation = "This chart shows the trend of CO2 emissions over time, with annotations marking peaks and dips."
 # topic_title = "CO2 Emission Trends with Annotations"
@@ -223,6 +244,3 @@ def generate_annotated_visualization(explanation, topic_title, max_retries=2):
 #     print(annotated_chart)
 # else:
 #     print("Failed to generate annotated visualization.")
-
-
-

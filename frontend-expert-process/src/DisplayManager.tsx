@@ -7,9 +7,10 @@ import {
 } from "./utils";
 import LoadingOverlay from "./components/LoadingOverlay";
 import { useCurriculumContext } from "./context/CurriculumContext";
-import { Curriculum, RawTopic, Topic } from "./types";
+import { Topic, RawTopic } from "./types";
+import ResultsPage from "./ResultsPage";
 
-const CurriculumManager = () => {
+const DisplayManager = () => {
   // Get state and helper functions from ManagerContext.
   const {
     setSelectedCurriculum,
@@ -42,7 +43,8 @@ const CurriculumManager = () => {
         updateCurriculum({
           svgId: newSvgId,
           status: "loading",
-          topics: new Map(), // Initialize with an empty topics map.
+          topics: [],
+          visitedTopics: new Set(),
         });
         setSelectedCurriculum(newSvgId);
 
@@ -61,24 +63,20 @@ const CurriculumManager = () => {
             }),
           );
 
-          // Convert topics array into a Map keyed by topic name.
-          const topicsMap = new Map(fetchedTopics.map((t) => [t.name, t]));
-
-          const newCurriculum: Curriculum = {
+          updateCurriculum({
             svgId: newSvgId,
             status: "success",
-            topics: topicsMap,
-          };
-
-          updateCurriculum(newCurriculum);
+            topics: fetchedTopics,
+            visitedTopics: new Set(),
+          });
           setSelectedCurriculum(newSvgId);
         } catch (error) {
-          const newCurriculum: Curriculum = {
+          updateCurriculum({
             svgId: newSvgId,
             status: "failure",
-            topics: new Map(),
-          };
-          updateCurriculum(newCurriculum);
+            topics: [],
+            visitedTopics: new Set(),
+          });
           setSelectedCurriculum(newSvgId);
         }
       }
@@ -90,33 +88,27 @@ const CurriculumManager = () => {
 
   // Retrieve the selected curriculum using the context getter.
   const currentSelected = getSelectedCurriculum();
+  if (!currentSelected) return;
 
   const handleClose = () => {
-    if (!currentSelected) return;
-    // Update the context with the current selected curriculum (if needed) and close the React app.
     updateCurriculum(currentSelected);
     setSelectedCurriculum(currentSelected.svgId);
     closeReactApp();
   };
 
-  switch (currentSelected?.status) {
+  switch (currentSelected.status) {
     case "loading":
       return <LoadingOverlay message="loading..." onClose={handleClose} />;
     case "failure":
       return (
         <LoadingOverlay
-          message="Sorry, unable to fetch data..."
+          message="Sorry, unable to fetch data."
           onClose={handleClose}
         />
       );
     case "success":
-      return (
-        <LoadingOverlay
-          message={"this is working, here is the id " + currentSelected?.svgId}
-          onClose={handleClose}
-        />
-      );
+      return <ResultsPage />;
   }
 };
 
-export default CurriculumManager;
+export default DisplayManager;

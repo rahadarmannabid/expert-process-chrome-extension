@@ -3,12 +3,16 @@ export interface ChromeMessage {
   payload: unknown;
 }
 
-// This represents the raw topic data fetched from the backend.
+// ----------------------------
+// Type Definitions for Context
+// ----------------------------
+
 export interface RawTopic {
   name: string;
   description: string;
   explanation: Explanation;
 }
+
 export type SvgId = string;
 export type TopicName = string;
 
@@ -20,19 +24,22 @@ export interface Explanation {
 }
 
 export interface Topic {
-  svgStatus: FetchStatus;
-  newSvg: string;
   name: TopicName;
   description: string;
   explanation: Explanation;
+  svgStatus: FetchStatus;
+  newSvg: string;
 }
 
 export interface Curriculum {
   svgId: SvgId;
   status: string;
-  topics: Map<TopicName, Topic>;
+  topics: Topic[];
+  visitedTopics: Set<TopicName>;
 }
 
-export interface RootState {
+export interface CurriculumState {
   curriculumMap: Map<SvgId, Curriculum>;
+  selectedCurriculumId?: SvgId;
+  selectedTopicId?: TopicName;
 }

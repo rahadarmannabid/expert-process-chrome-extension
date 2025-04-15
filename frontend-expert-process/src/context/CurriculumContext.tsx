@@ -9,19 +9,12 @@ import React, {
   ReactNode,
   RefObject,
 } from "react";
-import { SvgId, Curriculum, TopicName, Topic } from "../types";
 
 // ----------------------------
 // Type Definitions
 // ----------------------------
 
-// Our unified curriculum state.
-// We add selected IDs so that we can easily retrieve the currently selected entities.
-interface CurriculumState {
-  curriculumMap: Map<SvgId, Curriculum>;
-  selectedCurriculumId?: SvgId;
-  selectedTopicId?: TopicName;
-}
+import { Curriculum, SvgId, TopicName, Topic, CurriculumState } from "../types";
 
 // ----------------------------
 // Action Types
@@ -32,8 +25,12 @@ type Action =
   | { type: "SET_SELECTED_CURRICULUM"; payload: SvgId | undefined }
   | { type: "SET_SELECTED_TOPIC"; payload: TopicName | undefined }
   | {
-      type: "UPDATE_TOPIC_NEWSVG";
-      payload: { svgId: SvgId; topicName: TopicName; newSvg: string };
+      type: "UPDATE_TOPIC";
+      payload: { svgId: SvgId; topic: Topic };
+    }
+  | {
+      type: "MARK_TOPIC_VISITED";
+      payload: { svgId: SvgId; topicName: TopicName };
     };
 
 // ----------------------------
@@ -54,24 +51,34 @@ function curriculumReducer(
       return { ...state, selectedCurriculumId: action.payload };
     case "SET_SELECTED_TOPIC":
       return { ...state, selectedTopicId: action.payload };
-    case "UPDATE_TOPIC_NEWSVG": {
-      const { svgId, topicName, newSvg } = action.payload;
+    case "UPDATE_TOPIC": {
+      const { svgId, topic } = action.payload;
       const newMap = new Map(state.curriculumMap);
       const curriculum = newMap.get(svgId);
       if (curriculum) {
-        // Create a new topics map and update the specific topic.
-        const updatedTopics = new Map(curriculum.topics);
-        const topic = updatedTopics.get(topicName);
-        if (topic) {
-          updatedTopics.set(topicName, {
-            ...topic,
-            newSvg,
-            svgStatus: "success",
-          });
-          const updatedCurriculum = { ...curriculum, topics: updatedTopics };
-          newMap.set(svgId, updatedCurriculum);
-          return { ...state, curriculumMap: newMap };
-        }
+        // Merge in the updated topic for the matching topic name.
+        const updatedTopics = curriculum.topics.map((t) =>
+          t.name === topic.name ? { ...t, ...topic } : t,
+        );
+        const updatedCurriculum = {
+          ...curriculum,
+          topics: updatedTopics,
+        };
+        newMap.set(svgId, updatedCurriculum);
+        return { ...state, curriculumMap: newMap };
+      }
+      return state;
+    }
+    case "MARK_TOPIC_VISITED": {
+      const { svgId, topicName } = action.payload;
+      const newMap = new Map(state.curriculumMap);
+      const curriculum = newMap.get(svgId);
+      if (curriculum) {
+        const visited = new Set(curriculum.visitedTopics);
+        visited.add(topicName);
+        const updatedCurriculum = { ...curriculum, visitedTopics: visited };
+        newMap.set(svgId, updatedCurriculum);
+        return { ...state, curriculumMap: newMap };
       }
       return state;
     }
@@ -90,16 +97,14 @@ export interface CurriculumContextType extends CurriculumState {
   updateCurriculum: (curriculum: Curriculum) => void;
   setSelectedCurriculum: (svgId: SvgId | undefined) => void;
   setSelectedTopic: (topicName: TopicName | undefined) => void;
-  updateTopicNewSvg: (
-    svgId: SvgId,
-    topicName: TopicName,
-    newSvg: string,
-  ) => void;
+  updateTopic: (svgId: SvgId, topic: Topic) => void;
+  markTopicVisited: (svgId: SvgId, topicName: TopicName) => void;
   // Getters:
   getCurriculumById: (svgId: SvgId) => Curriculum | undefined;
   getSelectedCurriculum: () => Curriculum | undefined;
-  getTopicById: (svgId: SvgId, topicName: TopicName) => Topic | undefined;
+  getTopicByName: (svgId: SvgId, topicName: TopicName) => Topic | undefined;
   getSelectedTopic: () => Topic | undefined;
+  isTopicVisited: (svgId: SvgId, topicName: TopicName) => boolean;
   // A stable ref for the curriculumMap.
   curriculumMapRef: RefObject<Map<SvgId, Curriculum>>;
 }
@@ -139,6 +144,10 @@ export const CurriculumProvider = ({ children }: { children: ReactNode }) => {
 
   // Setter: Update or add a curriculum.
   const updateCurriculum = (curriculum: Curriculum) => {
+    // Ensure that visitedTopics is present.
+    if (!curriculum.visitedTopics) {
+      curriculum.visitedTopics = new Set();
+    }
     dispatch({ type: "UPDATE_CURRICULUM", payload: curriculum });
   };
 
@@ -152,15 +161,19 @@ export const CurriculumProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: "SET_SELECTED_TOPIC", payload: topicName });
   };
 
-  // Setter: Update a topic's newSvg value.
-  const updateTopicNewSvg = (
-    svgId: SvgId,
-    topicName: TopicName,
-    newSvg: string,
-  ) => {
+  // Setter: Update a topic.
+  const updateTopic = (svgId: SvgId, topic: Topic) => {
     dispatch({
-      type: "UPDATE_TOPIC_NEWSVG",
-      payload: { svgId, topicName, newSvg },
+      type: "UPDATE_TOPIC",
+      payload: { svgId, topic },
+    });
+  };
+
+  // Setter: Mark a topic as visited.
+  const markTopicVisited = (svgId: SvgId, topicName: TopicName) => {
+    dispatch({
+      type: "MARK_TOPIC_VISITED",
+      payload: { svgId, topicName },
     });
   };
 
@@ -176,13 +189,15 @@ export const CurriculumProvider = ({ children }: { children: ReactNode }) => {
       : undefined;
   };
 
-  // Getter: Retrieve a topic from a specific curriculum.
-  const getTopicById = (
+  // Getter: Retrieve a topic (by name) from a specific curriculum.
+  const getTopicByName = (
     svgId: SvgId,
     topicName: TopicName,
   ): Topic | undefined => {
     const curriculum = state.curriculumMap.get(svgId);
-    return curriculum ? curriculum.topics.get(topicName) : undefined;
+    return curriculum
+      ? curriculum.topics.find((t) => t.name === topicName)
+      : undefined;
   };
 
   // Getter: Retrieve the selected topic.
@@ -190,10 +205,16 @@ export const CurriculumProvider = ({ children }: { children: ReactNode }) => {
     if (state.selectedCurriculumId && state.selectedTopicId) {
       const curriculum = state.curriculumMap.get(state.selectedCurriculumId);
       return curriculum
-        ? curriculum.topics.get(state.selectedTopicId)
+        ? curriculum.topics.find((t) => t.name === state.selectedTopicId)
         : undefined;
     }
     return undefined;
+  };
+
+  // Getter: Determine if a topic has been visited.
+  const isTopicVisited = (svgId: SvgId, topicName: TopicName): boolean => {
+    const curriculum = state.curriculumMap.get(svgId);
+    return curriculum ? curriculum.visitedTopics.has(topicName) : false;
   };
 
   return (
@@ -206,11 +227,13 @@ export const CurriculumProvider = ({ children }: { children: ReactNode }) => {
         updateCurriculum,
         setSelectedCurriculum,
         setSelectedTopic,
-        updateTopicNewSvg,
+        updateTopic,
+        markTopicVisited,
         getCurriculumById,
         getSelectedCurriculum,
-        getTopicById,
+        getTopicByName,
         getSelectedTopic,
+        isTopicVisited,
         curriculumMapRef,
       }}
     >

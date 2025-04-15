@@ -1,8 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// import App from "./App.tsx";
 import tailwindCSS from "./inject_react.css?inline";
-import CurriculumManager from "./CurriculumManager.tsx";
+import DisplayManager from "./DisplayManager.tsx";
 import { CurriculumProvider } from "./context/CurriculumContext.tsx";
 
 chrome.storage.local.set({ isOpen: false, svgId: "" });
@@ -37,7 +36,7 @@ shadowRoot.appendChild(reactContainer);
 createRoot(reactContainer).render(
   <StrictMode>
     <CurriculumProvider>
-      <CurriculumManager />
+      <DisplayManager />
     </CurriculumProvider>
   </StrictMode>,
 );

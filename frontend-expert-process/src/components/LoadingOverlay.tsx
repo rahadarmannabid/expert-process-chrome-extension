@@ -1,4 +1,5 @@
 import React from "react";
+import CloseIcon from "./CloseIcon";
 
 interface LoadingOverlayProps {
   message: string;
@@ -10,13 +11,14 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
   onClose,
 }) => {
   return (
-    <div className="fixed top-0 left-0 z-[9999999999] flex h-screen w-screen items-center justify-center bg-black/70 text-2xl text-white">
+    <div className="flex h-screen w-screen items-center justify-center bg-black/70 text-2xl text-white">
       {/* X button to close the overlay */}
+
       <button
-        className="absolute top-4 right-4 cursor-pointer text-3xl font-bold text-white hover:opacity-75"
+        className="fixed top-4 right-4 hover:cursor-grab"
         onClick={onClose}
       >
-        &times;
+        <CloseIcon size={50} />
       </button>
       {message}
     </div>

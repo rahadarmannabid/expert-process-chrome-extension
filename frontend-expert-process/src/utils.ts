@@ -19,6 +19,8 @@ export function openReactApp() {
 
 export function closeReactApp() {
   enableScroll();
+  iconButtonsState("enable");
+
   chrome.storage.local.set({ isOpen: false, svgId: "" });
 
   const host = document.getElementById("expert-process-extension-container");
@@ -45,6 +47,17 @@ export function sendChromeMessage(message: ChromeMessage): Promise<any> {
       else resolve(response);
     });
   });
+}
+type ButtonState = "enable" | "disable";
+export function iconButtonsState(state: ButtonState) {
+  const buttons: NodeListOf<HTMLElement> = document.querySelectorAll(
+    ".expert-submit-button",
+  );
+  if (state === "enable") {
+    buttons.forEach((button) => (button.style.display = ""));
+  } else if (state === "disable") {
+    buttons.forEach((button) => (button.style.display = "none"));
+  }
 }
 
 export function getSvgReference(svgId: string) {
