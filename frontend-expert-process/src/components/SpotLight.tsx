@@ -28,6 +28,7 @@ const Spotlight: React.FC<SpotlightProps> = ({
 
   return (
     <div>
+      {/* Backdrop Overlay */}
       <div
         style={{
           position: "fixed",
@@ -39,6 +40,46 @@ const Spotlight: React.FC<SpotlightProps> = ({
           pointerEvents: "none",
         }}
       />
+{copy && (
+  <div
+    className="expert-highlight-box"
+    style={{
+      left: `${rect.left - 6}px`,
+      top: `${rect.top - 40}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+    }}
+  >
+    <div className="expert-highlight-box-label">
+      <img
+        src={chrome.runtime.getURL("icons/icon-48.png")}
+        style={{ height: "20px", width: "20px" }}
+      />
+      Expert Process
+    </div>
+  </div>
+)}
+
+{/* {copy && (
+  <div
+    className="expert-highlight-box"
+    style={{
+      left: `${rect.left - 40}px`,
+      top: `${rect.top - 40}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+    }}
+  >
+    <div className="expert-highlight-box-label">
+      <img
+        src={chrome.runtime.getURL("icons/icon-48.png")}
+        style={{ height: "20px", width: "20px" }}
+      />
+      Expert Process
+    </div>
+  </div>
+)} */}
+      {/* Loading Spinner */}
       {loading && (
         <div
           className="flex items-center justify-center bg-black/70 text-2xl text-white"
@@ -54,6 +95,7 @@ const Spotlight: React.FC<SpotlightProps> = ({
           Loading...
         </div>
       )}
+
       <button
         className="fixed top-4 right-4 hover:cursor-grab"
         onClick={onClose}

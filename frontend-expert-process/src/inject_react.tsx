@@ -32,6 +32,24 @@ reactContainer.id = "expert-process-extension-root";
 reactContainer.style.display = "none";
 shadowRoot.appendChild(reactContainer);
 
+// 🔹 Add Topbar
+const topBar = document.createElement("div");
+topBar.className = "expert-process-topbar";
+topBar.innerHTML = `
+  <img src="${chrome.runtime.getURL("icons/icon-48.png")}" style="height: 24px; width: 24px;" />
+  Expert Process
+`;
+shadowRoot.appendChild(topBar);
+
+// 🔹 Add Left & Right Side Shadows
+const leftShadow = document.createElement("div");
+leftShadow.className = "expert-left-shadow";
+shadowRoot.appendChild(leftShadow);
+
+const rightShadow = document.createElement("div");
+rightShadow.className = "expert-right-shadow";
+shadowRoot.appendChild(rightShadow);
+
 // Render your React app
 createRoot(reactContainer).render(
   <StrictMode>
