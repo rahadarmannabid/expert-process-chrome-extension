@@ -188,3 +188,36 @@ def update_svg(request: SVGUpdateRequest, skip_fetch: bool = False):
             status_code=500,
             detail=f"Error generating annotated visualization: {str(e)}",
         )
+    
+
+from fastapi import Request
+
+class QuestionRequest(BaseModel):
+    question: str
+    topic: Topic
+
+@app.post("/api/ask-question")
+async def ask_question(request: QuestionRequest):
+    try:
+        prompt = f"""
+        You are a helpful AI tutor explaining a visualization concept to a student.
+
+        Topic: {request.topic.name}
+        Description: {request.topic.description}
+        Explanation: {request.topic.explanation['content']}
+
+        The student asks: "{request.question}"
+
+        Provide a clear and concise answer that relates to the topic.
+        """
+
+        chat_completion = client.chat.completions.create(
+            messages=[{"role": "user", "content": prompt}],
+            model="gpt-4o-mini"
+        )
+
+        reply = chat_completion.choices[0].message.content
+        return {"answer": reply}
+
+    except Exception as e:
+        return {"error": str(e)}

@@ -59,6 +59,9 @@ def fetch_curriculum(svgHTML, max_retries=2):
     - **The list of topics must NOT include code-specific topics** such as D3.js, CSV handling, or similar technical subjects.
     - **The topics should be structured sequentially**, progressing from **easy to advanced** concepts.
     - **Content** will provide a comprehensive explanation of **theoretical definitions** and detailed **examples** from the visualization context.
+    - **Only the explanation should be in markdown text format the important keywords of the explanation should be highlighted with bold text, highlighted text, italics, etc
+
+    
 
     Here is the exact JSON structure you should follow:
     ```json
@@ -68,15 +71,14 @@ def fetch_curriculum(svgHTML, max_retries=2):
             "description": "Maxima and minima represent the highest and lowest points in a chart.",
             "explanation": {{
                 "title": "Analyzing Extrema on Grouped Bar Chart",
-                "content": "In data visualization, extrema refer to the highest and lowest values in a dataset. Identifying extrema is crucial because it helps highlight the most significant variations in the data. For example, in the GDP growth chart, the maximum value for GDP is 3.1 in 2017 Q2, while the minimum is 1.2 in 2017 Q1. This can help analysts determine periods of economic growth or decline."
-            }}
+                "content": "In data visualization, <mark>extrema</mark> refer to the <mark>highest</mark> and <mark>lowest</mark> values in a dataset.<br>Identifying extrema helps highlight <mark>significant variations</mark>. For example, in the GDP growth chart, the maximum value for GDP is 3.1 % in 2017 Q2, while the minimum is 1.2 % in 2017 Q1."            }}
         }},
         {{
             "name": "Data Relationships: Marks and Encoding (Structural Level)",
             "description": "Marks and encodings are fundamental in data visualization.",
             "explanation": {{
                 "title": "Understanding Marks and Encoding",
-                "content": "Marks include graphical elements such as bars, points, and lines, while encodings involve properties like color, size, and position to represent data. In a bar chart, the height of the bars encodes numerical values, and colors might distinguish different categories. Effective use of encoding enhances clarity."
+                "content": "<mark>Marks</mark> include graphical elements such as bars, points, and lines, while <mark>encodings</mark> involve properties like <mark>color</mark>, <mark>size</mark>, and position to represent data.<br>Effective use of encoding enhances <mark>clarity</mark>."
             }}
         }}
     ]
