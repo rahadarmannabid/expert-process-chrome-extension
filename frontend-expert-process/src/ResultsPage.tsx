@@ -1,6 +1,8 @@
 import Button from "./components/Button";
 import Card from "./components/Card";
 import { Topic } from "./types";
+import { marked } from "marked";
+
 import {
   closeReactApp,
   deleteSvgCopies,
@@ -167,12 +169,19 @@ const ResultsPage = () => {
               <Button onClick={handleExplanationClose}>Close</Button>
             </div>
 
-            <div
+            {/* <div
               className="overflow-auto leading-normal font-light text-slate-600 mb-4"
               dangerouslySetInnerHTML={{
                 __html: selectedTopic.explanation.content as string,
               }}
-            />
+            /> */}
+            <div
+  className="overflow-auto leading-normal font-light text-slate-600 mb-4"
+  dangerouslySetInnerHTML={{
+    __html: marked.parse(selectedTopic.explanation.content || ""),
+  }}
+/>
+
 
             {/* Q&A Block */}
             {qaPairs.length > 0 && (
