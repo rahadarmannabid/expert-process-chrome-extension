@@ -176,10 +176,10 @@ const ResultsPage = () => {
               }}
             /> */}
             <div
-  className="overflow-auto leading-normal font-light text-slate-600 mb-4"
-  dangerouslySetInnerHTML={{
-    __html: marked.parse(selectedTopic.explanation.content || ""),
-  }}
+            className="overflow-auto leading-normal font-light text-slate-600 mb-4"
+            dangerouslySetInnerHTML={{
+            __html: marked.parse(selectedTopic.explanation.content || ""),
+            }}
 />
 
 
