@@ -1,6 +1,8 @@
 import Button from "./components/Button";
 import Card from "./components/Card";
 import { Topic } from "./types";
+import { marked } from "marked";
+
 import {
   closeReactApp,
   deleteSvgCopies,
@@ -167,27 +169,33 @@ const ResultsPage = () => {
               <Button onClick={handleExplanationClose}>Close</Button>
             </div>
 
-            <div
+            {/* <div
               className="overflow-auto leading-normal font-light text-slate-600 mb-4"
               dangerouslySetInnerHTML={{
                 __html: selectedTopic.explanation.content as string,
               }}
+            /> */}
+            <div className="overflow-auto leading-normal font-light text-slate-600 mb-4 space-y-4 pr-2">
+              <div
+                dangerouslySetInnerHTML={{
+                __html: marked.parse(selectedTopic.explanation.content || ""),
+               }}
             />
 
-            {/* Q&A Block */}
-            {qaPairs.length > 0 && (
-              <div className="overflow-auto leading-normal font-light text-yellow-900 mb-4 pr-2">
-                {qaPairs.map((pair, index) => (
-                  <div
-                    key={index}
-                    className="mb-3 rounded-md border border-yellow-300 bg-yellow-50 p-3"
-                  >
-                    <p className="font-medium">Q: {pair.question}</p>
-                    <p className="mt-1 text-sm whitespace-pre-line">A: {pair.answer}</p>
-                  </div>
-                ))}
-              </div>
-            )}
+          {/* Q&A Block - rendered inside same scroll area */}
+          {qaPairs.length > 0 &&
+          qaPairs.map((pair, index) => (
+            <div
+        key={index}
+        className="rounded-md border border-yellow-300 bg-yellow-50 p-3"
+          >
+        <p className="font-medium">Q: {pair.question}</p>
+        <p className="mt-1 text-sm whitespace-pre-line">A: {pair.answer}</p>
+      </div>
+    ))}
+</div>
+
+            
 
             {/* Ask a Question Bar */}
             <div className="mt-auto flex justify-center">
