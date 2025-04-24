@@ -130,13 +130,12 @@ const ResultsPage = () => {
       >
         {/* Curriculum Section */}
         <Card className="flex h-full flex-1 flex-col">
-          <h2 className="mb-4 text-center text-xl font-bold">Topics</h2>
-
-          <div className="relative overflow-hidden">
+          <h1 className="mb-2 text-center text-lg font-bold">Topics</h1>
+          <div className="relative overflow-hidden ">
             <div className="absolute top-0 bottom-0 left-[15px] w-0.5 bg-gray-300" />
             <div className="relative h-full overflow-auto px-4">
               {selectedCurriculum.topics.map((topic: Topic) => (
-                <div key={topic.name} className="relative mb-4 flex">
+                <div key={topic.name} className="relative mb-4 flex mt-[-6px]">
                   <div
                     className={`absolute top-1 -left-2 h-4 w-4 rounded-full ${
                       isTopicVisited(selectedCurriculum.svgId, topic.name)
@@ -162,19 +161,12 @@ const ResultsPage = () => {
         {/* Explanation Section */}
         {selectedTopic && (
           <Card className="flex h-full flex-1 flex-col">
-            <div className="mb-4 flex justify-between">
-              <h5 className="mr-4 text-xl font-semibold text-slate-800">
+            <div className="mb-2 flex justify-between">
+            <h5 className="mt-1 text-lg font-semibold text-slate-800">
                 {selectedTopic.explanation.title}
               </h5>
               <Button onClick={handleExplanationClose}>Close</Button>
             </div>
-
-            {/* <div
-              className="overflow-auto leading-normal font-light text-slate-600 mb-4"
-              dangerouslySetInnerHTML={{
-                __html: selectedTopic.explanation.content as string,
-              }}
-            /> */}
             <div className="overflow-auto leading-normal font-light text-slate-600 mb-4 space-y-4 pr-2">
               <div
                 dangerouslySetInnerHTML={{
@@ -195,56 +187,49 @@ const ResultsPage = () => {
     ))}
 </div>
 
-            
-
             {/* Ask a Question Bar */}
             <div className="mt-auto flex justify-center">
-              <div className="w-full max-w-xl rounded-lg bg-yellow-100 p-4 shadow-[0_0_10px_rgba(255,215,0,0.4)]">
-                <label
-                  htmlFor="user-question"
-                  className="block font-medium text-slate-800 mb-2 text-center"
-                >
-                  Have a question about this topic?
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="user-question"
-                    type="text"
-                    value={userQuestion}
-                    onChange={(e) => setUserQuestion(e.target.value)}
-                    placeholder="Ask a follow-up question..."
-                    className="flex-1 rounded-md border border-yellow-300 px-3 py-2 text-sm shadow-sm focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-500 bg-white"
-                  />
-                  <button
-                    onClick={async () => {
-                      if (userQuestion.trim()) {
-                        const response = await sendChromeMessage({
-                          type: "ASK_QUESTION",
-                          payload: {
-                            question: userQuestion,
-                            topic: selectedTopic,
-                          },
-                        });
+  <div className="w-full max-w-xl rounded-lg bg-yellow-100 p-2 shadow-[0_0_10px_rgba(255,215,0,0.4)]">
+    <div className="flex gap-2">
+      <input
+        id="user-question"
+        type="text"
+        value={userQuestion}
+        onChange={(e) => setUserQuestion(e.target.value)}
+        placeholder="Ask a follow-up question..."
+        className="flex-1 rounded-md border border-yellow-300 px-3 py-1.5 text-sm shadow-sm focus:border-yellow-500 focus:outline-none focus:ring-1 focus:ring-yellow-500 bg-white"
+      />
+      <button
+        onClick={async () => {
+          if (userQuestion.trim()) {
+            const response = await sendChromeMessage({
+              type: "ASK_QUESTION",
+              payload: {
+                question: userQuestion,
+                topic: selectedTopic,
+              },
+            });
 
-                        setQaPairs([
-                          {
-                            question: userQuestion,
-                            answer:
-                              response.answer ||
-                              "Sorry, I couldn’t get an answer.",
-                          },
-                        ]);
+            setQaPairs([
+              {
+                question: userQuestion,
+                answer:
+                  response.answer ||
+                  "Sorry, I couldn’t get an answer.",
+              },
+            ]);
 
-                        setUserQuestion("");
-                      }
-                    }}
-                    className="rounded-md bg-yellow-400 hover:bg-yellow-500 text-white font-semibold px-4 py-2 shadow-md transition-shadow duration-200"
-                  >
-                    Ask
-                  </button>
-                </div>
-              </div>
-            </div>
+            setUserQuestion("");
+          }
+        }}
+        className="rounded-md bg-yellow-400 hover:bg-yellow-500 text-white font-semibold px-4 py-1.5 shadow-md transition-shadow duration-200"
+      >
+        Ask
+      </button>
+    </div>
+  </div>
+</div>
+
           </Card>
         )}
       </div>
