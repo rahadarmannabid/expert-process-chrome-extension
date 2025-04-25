@@ -55,7 +55,7 @@ const Spotlight: React.FC<SpotlightProps> = ({
         src={chrome.runtime.getURL("icons/icon-48.png")}
         style={{ height: "20px", width: "20px" }}
       />
-      Expert Process
+      Annotated Visualization
     </div>
   </div>
 )}

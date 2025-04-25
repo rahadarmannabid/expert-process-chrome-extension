@@ -4,6 +4,7 @@ import time
 from typing import Any
 from pydantic import BaseModel
 from fastapi import FastAPI, HTTPException
+from fastapi import Request
 from dotenv import load_dotenv
 from communicate_gpt import (
     fetch_curriculum,
@@ -128,8 +129,8 @@ def analyze_graph(request: GraphRequest, skip_fetch: bool = False):
         if not curriculum_data:
             raise ValueError("Failed to retrieve valid curriculum data after retries.")
 
-        print(curriculum_data)  # Debugging output
-        print(type(curriculum_data))  # Confirm type is a list
+        # print(curriculum_data)  # Debugging output
+        # print(type(curriculum_data))  # Confirm type is a list
 
     except Exception as e:
         raise HTTPException(
@@ -190,7 +191,7 @@ def update_svg(request: SVGUpdateRequest, skip_fetch: bool = False):
         )
     
 
-from fastapi import Request
+
 
 class QuestionRequest(BaseModel):
     question: str
@@ -208,7 +209,7 @@ async def ask_question(request: QuestionRequest):
 
         The student asks: "{request.question}"
 
-        Provide a clear and concise answer that relates to the topic.
+        Provide a clear and concise answer that relates to the topic. Give the answer plain text.
         """
 
         chat_completion = client.chat.completions.create(

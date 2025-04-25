@@ -18,13 +18,11 @@ client = OpenAI(api_key=api_key)
 
 
 def get_response(prompt):
-
     # Send a chat request to OpenAI with the user's input
     chat_completion = client.chat.completions.create(
         messages=[{"role": "system", "content": prompt}],
         model="gpt-4o-mini",  # Ensure this is the correct model version
     )
-
     return chat_completion.choices[0].message.content
 
 
@@ -33,97 +31,77 @@ def fetch_curriculum(svgHTML, max_retries=2):
     Function to fetch curriculum data with a maximum retry limit.
     Retries if JSON parsing fails or OpenAI response is invalid.
     """
-    # with open("data.html", "r") as file:
-    #     chart_data = file.read()
-
     chart_data = svgHTML
 
     # Constructing the prompt_v1
     prompt = f"""
-    You are a visualization expert who creates curriculums to teach non-expert students how to interpret and analyze data. 
-    I provided you a chart that you need to create a curriculum for. Here is the chart data: 
+You are a visualization expert who creates curriculums to teach non-expert students how to interpret and analyze data. 
+I provided you a chart that you need to create a curriculum for. Here is the chart data: 
 
-    ```{chart_data}```
+```{chart_data}```
 
-    Identify what kind of chart it is, and determine the subjects students need to know to interpret this specific kind of chart based on its context. Use ***Accessible Visualization via Natural Language Descriptions:
-    A Four-Level Model of Semantic Content by Alan Lundgard and Arvind Satyanarayan*** as a reference for making the curriculum for the context of the chart. Based on their work there are four levels described as follows: 
-    1. Chart type, encoding, axis labels, colors; requires visualization spec or image. 
-    2. Descriptive stats, extrema, outliers, correlations; requires dataset or spec. 
-    3. Trends, patterns, exceptions, common concepts; based on rendered visualization & knowledge. 
-    4. Insights, current events, social/political context; requires domain expertise.
-    
-    Based on the subject, list the topics needed from each subject to create a **high-quality curriculum** that covers **basic to advanced** topics. 
+Identify what kind of chart it is, and determine the subjects students need to know to interpret this specific kind of chart based on its context. Use ***Accessible Visualization via Natural Language Descriptions:
+A Four-Level Model of Semantic Content by Alan Lundgard and Arvind Satyanarayan*** as a reference for making the curriculum for the context of the chart. Based on their work there are four levels described as follows: 
+1. Chart type, encoding, axis labels, colors; requires visualization spec or image. (Elementary and encoded Concepts)
+2. Descriptive stats, extrema, outliers, correlations; requires dataset or spec. (Statistical and Relation Concepts)
+3. Trends, patterns, exceptions, common concepts; based on rendered visualization & knowledge. (Perceptual and Cognitive Concepts)
+4. Insights, current events, social/political context; requires domain expertise. (4 contextual and domain-specific concepts)
 
-    ### **Instructions:**
-    - **Output the curriculum in valid JSON format** (no extra explanations, no Markdown formatting).
-    - **The list of topics must NOT include code-specific topics** such as D3.js, CSV handling, or similar technical subjects.
-    - **The topics should be structured sequentially**, progressing from **easy to advanced** concepts.
-    - **Content** will provide a comprehensive explanation of **theoretical definitions** and detailed **examples** from the visualization context.
-    - **Only the explanation should be in markdown text format the important keywords of the explanation should be highlighted with bold text, highlighted text, italics, etc
+Based on the level, list the topics needed to create a **high-quality comprehensive curriculum** that covers **basic to advanced** topics. 
 
-    
+### 📌 Instructions (Strict Format for Consistency):
 
-    Here is the exact JSON structure you should follow:
-    ```json
-    [
-        {{
-            "name": "Statistical Analysis: Maxima and Minima (Descriptive Level)",
-            "description": "Maxima and minima represent the highest and lowest points in a chart.",
-            "explanation": {{
-                "title": "Analyzing Extrema on Grouped Bar Chart",
-                "content": "In data visualization, <mark>extrema</mark> refer to the <mark>highest</mark> and <mark>lowest</mark> values in a dataset.<br>Identifying extrema helps highlight <mark>significant variations</mark>. For example, in the GDP growth chart, the maximum value for GDP is 3.1 % in 2017 Q2, while the minimum is 1.2 % in 2017 Q1."            }}
-        }},
-        {{
-            "name": "Data Relationships: Marks and Encoding (Structural Level)",
-            "description": "Marks and encodings are fundamental in data visualization.",
-            "explanation": {{
-                "title": "Understanding Marks and Encoding",
-                "content": "<mark>Marks</mark> include graphical elements such as bars, points, and lines, while <mark>encodings</mark> involve properties like <mark>color</mark>, <mark>size</mark>, and position to represent data.<br>Effective use of encoding enhances <mark>clarity</mark>."
-            }}
-        }}
-    ]
-    ```
-    """
+- Output the result in **valid JSON format only** (no Markdown, no explanations).
+- Do not wrap the JSON in code block notation (e.g., no ```json).
+- The output must be **a JSON array** containing **at least 6 topics**.
+- Each topic must have:
+  - `name`: a string
+  - `description`: a short string
+  - `explanation`: an object with:
+    - `title`: a string
+    - `content`: a **single properly escaped JSON string**, containing:
+      - two paragraphs,
+      - both paragraphs should be rich in **data-specific examples** and **HTML-based formatting** (like <span>, <code>, <p>, etc.),
+      - all inner double quotes (") must be **escaped with backslashes** (`\\`) inside the string.
+
+### 🔒 Required JSON structure:
+[
+  {{
+    "name": "Range (Elementary and Structural Concepts)",
+    "description": "Range highlights the variation between the lowest and highest values in a grouped bar chart.",
+    "explanation": {{
+      "title": "Understanding Range",
+      "content": "The **<span style=\\\"color:#ff007f; background-color:#fff0f5; padding:2px 4px; border-radius:4px;\\\">range</span>** represents the difference between the **<span style=\\\"color:#ff4500; background-color:#fff4e6; padding:2px 4px; border-radius:4px;\\\">minimum</span>** and **<span style=\\\"color:#00cc66; background-color:#e6fff2; padding:2px 4px; border-radius:4px;\\\">maximum</span>** values in a dataset. It helps highlight the spread or variability within the data.\\n\\n<p style=\\\"background-color:#fdf6e3; padding:8px 12px; border-left:4px solid #ffb700; border-radius:6px;\\\">In the example chart, the <strong><span style=\\\"color:#00cc66;\\\">maximum value</span></strong> is <code>3.1</code> (in Q2), and the <strong><span style=\\\"color:#ff4500;\\\">minimum</span></strong> is <code>-1.5</code> (in Q1). This results in a <strong><span style=\\\"color:#9933ff;\\\">range of 4.6</span></strong>, indicating significant variation in GDP component contributions across quarters — a key insight when evaluating economic stability or volatility.</p>"
+    }}
+  }}
+]
+"""
+
     attempt = 0
     while attempt < max_retries:
         try:
             print(f"Attempt {attempt + 1}: Fetching curriculum data...")
-
-            # Get the curriculum data using the OpenAI API
             curriculum_data = get_response(prompt)
-
-            # Remove Markdown formatting if present
+            print("Raw Output from AI:\n", curriculum_data)
             if curriculum_data.startswith("```json"):
                 curriculum_data = (
                     curriculum_data.replace("```json", "").replace("```", "").strip()
                 )
-
-            # Attempt to parse the JSON safely
             curriculum_data = json.loads(curriculum_data)
-
-            # Ensure it's a valid list
             if not isinstance(curriculum_data, list):
                 raise ValueError("Parsed data is not in the expected list format.")
-
             print("Successfully retrieved and parsed curriculum data!")
-            return curriculum_data  # Return valid curriculum data
-
+            return curriculum_data
         except json.JSONDecodeError as e:
             print(f"JSON parsing failed: {str(e)}. Retrying...")
         except ValueError as e:
             print(f"Unexpected data format: {str(e)}. Retrying...")
         except Exception as e:
             print(f"Unexpected error: {str(e)}. Retrying...")
-
         attempt += 1
-        time.sleep(1)  # Add a short delay before retrying
-
+        time.sleep(1)
     print("Max retries reached. Failed to get valid curriculum data.")
-    return None  # Return None if all retries fail
-
-
-import time
-
+    return None
 
 def generate_annotated_visualization(svgHTML, explanation, topic_title, max_retries=2):
     """
@@ -131,13 +109,7 @@ def generate_annotated_visualization(svgHTML, explanation, topic_title, max_retr
     It attempts to retrieve and modify the visualization following annotation strategies.
     """
 
-    # Load the visualization chart data
-    # with open("data.html", "r") as file:
-    #     chart_code = file.read()
-
     chart_code = svgHTML
-
-    # Constructing the annotation prompt
     prompt = f"""
     Modify this chart - ```{chart_code}``` according to the data and information provided in this explanation: {explanation} by following the annotation strategy to highlight data.
 
@@ -148,7 +120,7 @@ def generate_annotated_visualization(svgHTML, explanation, topic_title, max_retr
     **Focus:** Modify the visualization code and provide the **full modified code** in the output.
     **What not to do?** Do **not** omit any code for brevity; provide the full code without any comments.
 
-    **Color:** Annotation color will be **red**.
+    **Color:** Annotation color will be **different than the color used in the origianl visualizaation**. So that the annotation is **clearly visible**.
 
     **Annotation Strategy:**
     1. **Trend:** Annotated by drawing lines, arrows, and slopes on the highlighted data.
@@ -165,31 +137,32 @@ def generate_annotated_visualization(svgHTML, explanation, topic_title, max_retr
     2. **Shapes:** Box, Circle.
     3. **Description:** Text.
     4. **Zooming.**
+
+
+
+    **Cautions:**
+    1. Annotation will not overlap with each other.
+    2. Do draw too many annotations on a single visualization.
+    3. Do not use the same color as the original visualization.
+    4. Make sure the annotaion does not go outside.  
     """
 
+    print("Prompt for Annotated Visualization:\n", prompt)
     attempt = 0
     while attempt < max_retries:
         try:
             print(f"Attempt {attempt + 1}: Generating annotated visualization...")
-
-            # Get the annotated visualization using an AI response function (assumed to exist)
             annotated_visualization = get_response(prompt)
-
-            print("Raw Output from AI:\n", annotated_visualization)  # Debugging step
-
-            # 🔹 Step 1: Extract Code from Markdown Blocks (Correct Extraction)
+            print("Raw Output from AI:\n", annotated_visualization)
             code_match = re.search(
                 r"```(?:html|svg|javascript|js|d3)?\n(.*?)```",
                 annotated_visualization,
                 re.DOTALL,
             )
-
             if code_match:
                 annotated_visualization = code_match.group(1).strip()
             else:
                 print("⚠️ No explicit Markdown code block found. Using raw response.")
-
-            # 🔹 Step 2: Ensure the Output Contains Valid Visualization Code
             validation_keywords = [
                 "<!doctype html>",
                 "<svg",
@@ -202,47 +175,17 @@ def generate_annotated_visualization(svgHTML, explanation, topic_title, max_retr
                 keyword in annotated_visualization.lower()
                 for keyword in validation_keywords
             )
-
             if not is_valid:
                 raise ValueError(
                     "Generated output does not appear to be valid visualization code."
                 )
-
             print("✅ Successfully generated annotated visualization!")
-            return (
-                annotated_visualization  # Return the full modified visualization code
-            )
-
+            return annotated_visualization
         except ValueError as e:
             print(f"⚠️ Unexpected data format: {str(e)}. Retrying...")
         except Exception as e:
             print(f"⚠️ Unexpected error: {str(e)}. Retrying...")
-
         attempt += 1
-        time.sleep(1)  # Add a short delay before retrying
-
+        time.sleep(1)
     print("❌ Max retries reached. Failed to generate annotated visualization.")
-    return None  # Return None if all retries fail
-
-
-# testing the functions
-# curriculum_data = fetch_curriculum()
-
-# # Final check and print
-# if curriculum_data:
-#     print("Final curriculum data:", json.dumps(curriculum_data, indent=2))
-# else:
-#     print("Failed to retrieve valid curriculum data after retries.")
-
-# annotated visualization check
-
-# explanation = "This chart shows the trend of CO2 emissions over time, with annotations marking peaks and dips."
-# topic_title = "CO2 Emission Trends with Annotations"
-
-# annotated_chart = generate_annotated_visualization(explanation, topic_title)
-
-# if annotated_chart:
-#     print("Generated Chart Code:")
-#     print(annotated_chart)
-# else:
-#     print("Failed to generate annotated visualization.")
+    return None

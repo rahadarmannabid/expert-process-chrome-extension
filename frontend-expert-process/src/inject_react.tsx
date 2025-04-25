@@ -37,7 +37,7 @@ const topBar = document.createElement("div");
 topBar.className = "expert-process-topbar";
 topBar.innerHTML = `
   <img src="${chrome.runtime.getURL("icons/icon-48.png")}" style="height: 24px; width: 24px;" />
-  Expert Process
+  Annotated Visualization
 `;
 shadowRoot.appendChild(topBar);
 

@@ -130,10 +130,10 @@ const ResultsPage = () => {
       >
         {/* Curriculum Section */}
         <Card className="flex h-full flex-1 flex-col">
-          <h1 className="mb-2 text-center text-lg font-bold">Topics</h1>
+          <h1 className="mb-2 text-center text-lg font-bold">Learning Journey</h1>
           <div className="relative overflow-hidden ">
             <div className="absolute top-0 bottom-0 left-[15px] w-0.5 bg-gray-300" />
-            <div className="relative h-full overflow-auto px-4">
+            <div className="relative h-full overflow-auto px-4 pt-4">
               {selectedCurriculum.topics.map((topic: Topic) => (
                 <div key={topic.name} className="relative mb-4 flex mt-[-6px]">
                   <div
