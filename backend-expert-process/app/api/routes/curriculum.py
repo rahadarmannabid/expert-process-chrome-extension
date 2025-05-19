@@ -3,7 +3,7 @@ from app.core.config import settings
 from app.core.constants import CACHE_TTL_SECONDS, TEST_CURRICULUM_PATH
 from app.core.db import db
 from app.models.curriculum import CurriculumRequest, CurriculumResponse
-from app.utils.hashing import hash_content
+from app.utils.hashing import hash_svg
 from app.utils.file_utils import load_static_file
 
 router = APIRouter()
@@ -16,7 +16,7 @@ def handle_curriculum_request(request: CurriculumRequest) -> CurriculumResponse:
         return CurriculumResponse(curriculum=load_static_file(TEST_CURRICULUM_PATH))
 
     svg_html = request.svg
-    svg_hash = hash_content(svg_html)
+    svg_hash = hash_svg(svg_html)
     cached_curriculum = db.get(svg_hash)
 
     if cached_curriculum:
