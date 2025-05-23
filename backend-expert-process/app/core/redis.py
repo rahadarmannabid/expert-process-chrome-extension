@@ -1,6 +1,4 @@
-# app/core/db.py
-
-import redis
+import redis.asyncio as redis
 from app.core.config import settings
 
 db = redis.Redis(

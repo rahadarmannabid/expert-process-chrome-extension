@@ -7,6 +7,7 @@ class Explanation(BaseModel):
 
 
 class Topic(BaseModel):
+    index: int
     name: str
     description: str
     explanation: Explanation

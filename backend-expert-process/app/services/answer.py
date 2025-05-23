@@ -3,7 +3,7 @@ from app.models.answer import Topic
 from fastapi import HTTPException
 
 
-def generate_answer(question: str, topic: Topic) -> str:
+async def generate_answer(question: str, topic: Topic) -> str:
 
     prompt = f"""
     You are a helpful AI tutor explaining a visualization concept to a student.
@@ -18,7 +18,7 @@ def generate_answer(question: str, topic: Topic) -> str:
     """
 
     try:
-        response = client.chat.completions.create(
+        response = await client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": prompt}],
         )

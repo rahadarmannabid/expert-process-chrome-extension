@@ -1,0 +1,39 @@
+[
+  {
+    "name": "Understanding Line Charts",
+    "description": "Introduces the structure and purpose of line charts.",
+    "explanation": {
+      "title": "What Is a Line Chart?",
+      "content": "Line charts display data points connected by straight lines. They are useful for visualizing trends over time. The x-axis typically shows time, and the y-axis shows the value of the variable being measured."
+    }
+  },
+  {
+    "name": "Interpreting Axes and Labels",
+    "description": "Teaches how to read the axes and labels in a line chart.",
+    "explanation": {
+      "title": "Axes and Labels",
+      "content": "The x-axis and y-axis represent different variables. Labels help identify what the chart is measuring, and proper interpretation of these axes is essential for understanding the data."
+    }
+  },
+  {
+    "name": "Identifying Trends and Patterns",
+    "description": "Helps students recognize upward or downward trends in data.",
+    "explanation": {
+      "title": "Spotting Trends",
+      "content": "By observing the direction of the line, you can identify whether a variable is increasing, decreasing, or remaining stable. This helps make informed conclusions from the data."
+    }
+  }
+]
+
+
+{
+  svg_hash: {
+    curriculm: [...]
+    svg0: "..."
+    svg1: "..."
+    svg2: "..."
+    svg3: "..."
+    svg4: "..."
+    svg5: "..."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "curriculum": [
+    {
+      "name": "Chart Types (Elementary and Encoded Concepts)",
+      "description": "Understanding different chart types helps identify the best way to visualize data effectively.",
+      "explanation": {
+        "title": "Types of Charts",
+        "content": "Charts can be categorized into various types such as <span style=\"color:#ff007f;\">line charts</span>, <span style=\"color:#00cc66;\">bar charts</span>, and <span style=\"color:#ff4500;\">pie charts</span>. Each type serves a specific purpose in data visualization. <p style=\"background-color:#fdf6e3; padding:8px 12px; border-left:4px solid #ffb700; border-radius:6px;\">For instance, a line chart is particularly effective for showing trends over time, making it suitable for time series data analysis.</p>"
+      }
+    },
+    {
+      "name": "Understanding Axes (Elementary and Encoded Concepts)",
+      "description": "Axes provide the framework for interpreting the data represented in the chart.",
+      "explanation": {
+        "title": "Axes in Charts",
+        "content": "The <span style=\"color:#ff007f;\">x-axis</span> typically represents the independent variable, while the <span style=\"color:#00cc66;\">y-axis</span> represents the dependent variable. <p style=\"background-color:#fdf6e3; padding:8px 12px; border-left:4px solid #ffb700; border-radius:6px;\">In our chart, the x-axis denotes years from <code>2000</code> to <code>2016</code>, while the y-axis indicates the percentage of national gun sales, providing context for the data trends.</p>"
+      }
+    },
+    {
+      "name": "Descriptive Statistics (Statistical and Relational Concepts)",
+      "description": "Descriptive statistics summarize the main features of a dataset, providing a quick overview of its characteristics.",
+      "explanation": {
+        "title": "Descriptive Statistics Overview",
+        "content": "Descriptive statistics include measures like <span style=\"color:#ff4500;\">mean</span>, <span style=\"color:#00cc66;\">median</span>, and <span style=\"color:#9933ff;\">mode</span>. <p style=\"background-color:#fdf6e3; padding:8px 12px; border-left:4px solid #ffb700; border-radius:6px;\">In the context of our chart, understanding the average percentage of gun sales over the years can help identify significant trends and anomalies.</p>"
+      }
+    },
+    {
+      "name": "Identifying Trends (Perceptual and Cognitive Concepts)",
+      "description": "Recognizing trends in data helps in making informed predictions and decisions.",
+      "explanation": {
+        "title": "Trend Analysis",
+        "content": "A trend is a general direction in which something is developing or changing. <p style=\"background-color:#fdf6e3; padding:8px 12px; border-left:4px solid #ffb700; border-radius:6px;\">In our chart, the upward or downward movement of the line indicates whether gun sales are increasing or decreasing over the years, which is crucial for understanding market dynamics.</p>"
+      }
+    },
+    {
+      "name": "Outliers and Anomalies (Statistical and Relational Concepts)",
+      "description": "Outliers are data points that differ significantly from other observations, indicating potential errors or unique events.",
+      "explanation": {
+        "title": "Understanding Outliers",
+        "content": "Outliers can skew the interpretation of data. <p style=\"background-color:#fdf6e3; padding:8px 12px; border-left:4px solid #ffb700; border-radius:6px;\">In our chart, identifying any years with unusually high or low sales can lead to insights about market events or changes in legislation affecting gun sales.</p>"
+      }
+    },
+    {
+      "name": "Contextual Implications (Contextual and Domain-Specific Concepts)",
+      "description": "Understanding the societal context of data helps in interpreting its implications and significance.",
+      "explanation": {
+        "title": "Societal Context of Data",
+        "content": "Data does not exist in a vacuum; it is influenced by various societal factors. <p style=\"background-color:#fdf6e3; padding:8px 12px; border-left:4px solid #ffb700; border-radius:6px;\">In the case of gun sales, factors such as legislation, public sentiment, and economic conditions can all impact the trends observed in the chart.</p>"
+      }
+    }
+  ]
+}
